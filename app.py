@@ -12,11 +12,10 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.dora.data_loader import read_data
-from src.dora.kaggle import download_files, extract_dataset_id, is_kaggle_url
-from src.dora.plots import bivariate, multivariate, univariate
-from src.dora.profiling import generate_profile
-from src.dora.reporting.generator import create_report
+from dora.analyzer import run_analysis
+from dora.data_loader import read_data
+from dora.kaggle import download_files, extract_dataset_id, is_kaggle_url
+from dora.schema import Config
 
 logging.basicConfig(level=logging.INFO)
 
@@ -254,98 +253,23 @@ def render_sidebar():
     return config
 
 
-def run_profile_step(df, current_report_data):
-    """Run data profiling step."""
-    try:
-        profile_data = generate_profile(df)
-        current_report_data["profile"] = profile_data
-    except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
-        st.error(f"Error in Profiling: {e}")
+def _create_zip_archive() -> None:
+    """Create a downloadable ZIP archive of the output directory."""
+    timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    raw_name = str(st.session_state.input_source)
+    safe_name = raw_name.rsplit(".", 1)[0] if "." in raw_name else raw_name
+    safe_name = re.sub(r"[^\w\-]", "_", safe_name)
 
-
-def run_univariate_step(df, charts_dir, current_report_data):
-    """Run univariate analysis step."""
-    try:
-        params = {
-            "plot_types": {
-                "numerical": ["histogram", "boxplot"],
-                "categorical": ["barplot"],
-            },
-            "max_categories": 20,
-        }
-        plot_paths = univariate.generate_plots(df, charts_dir, params)
-        current_report_data["univariate_plots"] = plot_paths
-    except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
-        st.error(f"Error in Univariate Analysis: {e}")
-
-
-def run_bivariate_step(df, config, charts_dir, current_report_data):
-    """Run bivariate analysis step."""
-    if not config["target_variable"]:
-        st.warning("Skipping Bivariate Analysis: No Target Variable selected.")
-        return
-
-    try:
-        params = {"target_centric": True, "max_categories": 20}
-        plot_paths = bivariate.generate_plots(
-            df,
-            config["target_variable"],
-            charts_dir,
-            params,
-        )
-        current_report_data["bivariate_plots"] = plot_paths
-    except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
-        st.error(f"Error in Bivariate Analysis: {e}")
-
-
-def run_multivariate_step(df, charts_dir, current_report_data):
-    """Run multivariate analysis step."""
-    try:
-        params = {"correlation_cols": []}
-        plot_paths = multivariate.generate_plots(df, charts_dir, params)
-        current_report_data["multivariate_plots"] = plot_paths
-    except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
-        st.error(f"Error in Multivariate Analysis: {e}")
-
-
-def generate_final_report(current_report_data):
-    """Generate the HTML report and ZIP archive."""
-    try:
-        create_report(current_report_data, st.session_state.output_dir)
-
-        # Construct new zip filename: [input_filename]_[timestamp]
-        timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
-
-        # Clean safe filename from input source
-        raw_name = str(st.session_state.input_source)
-        # Remove extension if present (simple check)
-        if "." in raw_name:
-            safe_name = raw_name.rsplit(".", 1)[0]
-        else:
-            safe_name = raw_name
-
-        # Replace non-alphanumeric chars (except _-) with underscore for safety
-        safe_name = re.sub(r"[^\w\-]", "_", safe_name)
-
-        zip_filename = f"{safe_name}_{timestamp}"
-        zip_base_path = st.session_state.output_dir.parent / zip_filename
-
-        # shutil.make_archive adds the extension automatically
-        archive_path_str = shutil.make_archive(str(zip_base_path), "zip", st.session_state.output_dir)
-        zip_path = Path(archive_path_str)
-
-        # Store in session state for download button
-        st.session_state.zip_path = zip_path
-
-        st.success(f"Analysis Complete! Report generated in {st.session_state.output_dir}")
-    except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
-        st.error(f"Error generating final report: {e}")
+    zip_filename = f"{safe_name}_{timestamp}"
+    zip_base_path = st.session_state.output_dir.parent / zip_filename
+    archive_path_str = shutil.make_archive(str(zip_base_path), "zip", st.session_state.output_dir)
+    st.session_state.zip_path = Path(archive_path_str)
+    st.success(f"Analysis Complete! Report generated in {st.session_state.output_dir}")
 
 
 def execute_analysis(config):
-    """Execute the analysis steps based on configuration."""
+    """Execute the analysis pipeline via dora.analyzer.run_analysis."""
     with st.spinner("Running Analysis..."):
-        # Reset output dir components
         charts_dir = st.session_state.output_dir / "charts"
         if charts_dir.exists():
             shutil.rmtree(charts_dir, ignore_errors=True)
@@ -360,29 +284,23 @@ def execute_analysis(config):
         st.session_state.output_dir.mkdir(parents=True, exist_ok=True)
         charts_dir.mkdir(exist_ok=True)
 
-        current_report_data = {
-            "title": f"EDA Report for {st.session_state.input_source}",
-        }
-
-        # Run configured steps
-        if config["run_profile"]:
-            run_profile_step(st.session_state.df, current_report_data)
-
-        if config["run_univariate"]:
-            run_univariate_step(st.session_state.df, charts_dir, current_report_data)
-
-        if config["run_bivariate"]:
-            run_bivariate_step(st.session_state.df, config, charts_dir, current_report_data)
-
-        if config["run_multivariate"]:
-            run_multivariate_step(st.session_state.df, charts_dir, current_report_data)
-
-        # Update Session State
-        st.session_state.report_data = current_report_data
-        st.session_state.analysis_complete = True
-
-        # Generate Physical Report Immediately
-        generate_final_report(current_report_data)
+        try:
+            dora_config = Config(
+                input_file=Path(str(st.session_state.input_source or "uploaded.csv")),
+                output_dir=st.session_state.output_dir,
+                report_title=f"EDA Report for {st.session_state.input_source}",
+                target_variable=config["target_variable"],
+                profile_enabled=config["run_profile"],
+                univariate_enabled=config["run_univariate"],
+                bivariate_enabled=config["run_bivariate"],
+                multivariate_enabled=config["run_multivariate"],
+            )
+            current_report_data = run_analysis(st.session_state.df, dora_config)
+            st.session_state.report_data = current_report_data
+            st.session_state.analysis_complete = True
+            _create_zip_archive()
+        except (ValueError, TypeError, OSError, KeyError, RuntimeError) as e:
+            st.error(f"Error running analysis: {e}")
 
 
 def render_profile_tab(report_data):
@@ -404,7 +322,7 @@ def render_profile_tab(report_data):
                 st.json(col_prof["stats"])
                 if col_prof.get("sparkline_base64"):
                     st.markdown(
-                        f'<img src="data:image/png;base64,{col_prof["sparkline_base64"]}" />',
+                        f'<img src="data:image/svg+xml;base64,{col_prof["sparkline_base64"]}" />',
                         unsafe_allow_html=True,
                     )
 

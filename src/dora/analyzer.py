@@ -16,7 +16,7 @@ from .schema import Config
 logger = logging.getLogger(__name__)
 
 
-def run_analysis(df: pd.DataFrame, config: Config):
+def run_analysis(df: pd.DataFrame, config: Config) -> dict[str, Any]:
     """
     Executes the analysis pipeline defined in the config.
     """
@@ -54,3 +54,4 @@ def run_analysis(df: pd.DataFrame, config: Config):
 
     logger.info("--- Generating HTML Report ---")
     create_report(report_data, output_dir)
+    return report_data
