@@ -19,6 +19,7 @@ dependencies = [
     "typer>=0.19.2,<0.20.0",
     "matplotlib>=3.10.6,<4.0.0",
     "seaborn>=0.13.2,<0.14.0",
+    "kagglehub==0.3.13",
 ]
 
 classifiers = [
@@ -35,12 +36,10 @@ Issues = "https://github.com/Asifdotexe/DORA/issues"
 [project.optional-dependencies]
 cli = [
     "tqdm>=4.67.1,<5.0.0",
-    "kagglehub==0.3.13",
     "textual>=8.2.8",
 ]
 ui = [
     "streamlit>=1.53.0,<2.0.0",
-    "kagglehub==0.3.13",
 ]
 all = [
     "dora-eda[cli,ui]"

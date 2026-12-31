@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 3px 0;
+    background: transparent;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  .squish-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .squish-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .squish-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .squish-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: help;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .squish-tip:hover {
+    background: #1a535c;
+    color: #ffffff;
+  }
+
+  .squish-switch {
+    --ss-w: 48px;
+    --ss-h: 26px;
+    --ss-inset: 3px;
+    --ss-thumb: 20px;
+    --ss-r: 13px;
+    --ss-thumb-r: 10px;
+    --ss-track: #cbd5e1;
+    --ss-track-on: #1a535c;
+    --ss-thumb-color: #ffffff;
+    --ss-thumb-on: #ffffff;
+    --ss-fade: 260ms;
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    outline: none;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .squish-switch[data-held] {
+    cursor: grabbing;
+  }
+
+  .squish-switch__track {
+    position: relative;
+    display: block;
+    width: var(--ss-w);
+    height: var(--ss-h);
+    border-radius: var(--ss-r);
+    background: var(--ss-track);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+    transition: background-color var(--ss-fade) ease;
+  }
+
+  .squish-switch:focus-visible .squish-switch__track {
+    outline: 2px solid rgba(26, 83, 92, 0.45);
+    outline-offset: 2px;
+  }
+
+  .squish-switch[data-on] .squish-switch__track {
+    background: var(--ss-track-on);
+  }
+
+  .squish-switch__thumb {
+    position: absolute;
+    top: var(--ss-inset);
+    left: 0;
+    width: var(--ss-thumb);
+    height: var(--ss-thumb);
+    border-radius: var(--ss-thumb-r);
+    background: var(--ss-thumb-color);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.18),
+      0 2px 5px rgba(15, 23, 42, 0.12);
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .squish-switch__track { transition-duration: 1ms; }
+  }
+</style>
+</head>
+<body>
+  <div class="squish-row">
+    <span class="squish-left">
+      <label id="lbl" for="sw" class="squish-label">Section</label>
+      <span id="tip" class="squish-tip" title="">?</span>
+    </span>
+    <button id="sw" type="button" role="switch" aria-checked="true" class="squish-switch" data-on="">
+      <span id="track" class="squish-switch__track">
+        <span id="thumb" class="squish-switch__thumb" aria-hidden="true"></span>
+      </span>
+    </button>
+  </div>
+
+  <script>
+    const sendMsg = (type, extra = {}) => {
+      window.parent.postMessage({ isStreamlitMessage: true, type, ...extra }, '*');
+    };
+
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const W = 48;
+    const H = 26;
+    const INSET = 3;
+    const THUMB = H - INSET * 2;
+    const MIN_X = INSET;
+    const MAX_X = W - INSET - THUMB;
+    const MID_X = (MIN_X + MAX_X) / 2;
+    const MAX_STRETCH = 0.4;
+    const STRETCH_GAIN = 0.36;
+    const HOVER_SCALE = 1.035;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const btn = document.getElementById('sw');
+    const track = document.getElementById('track');
+    const thumb = document.getElementById('thumb');
+    const lbl = document.getElementById('lbl');
+    const tip = document.getElementById('tip');
+
+    let isOn = true;
+    let initialized = false;
+    let x = MAX_X;
+    let vx = 0;
+    let swell = 1;
+    let targetSwell = 1;
+    let dragging = false;
+    let grip = null;
+    let skipClick = false;
+    let rafId = 0;
+    let lastT = 0;
+
+    const renderThumb = () => {
+      const stretch = reduceMotion ? 1 : 1 + Math.min(MAX_STRETCH, Math.abs(vx) / 480) * STRETCH_GAIN;
+      const sx = stretch * swell;
+      const sy = swell / stretch;
+      thumb.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    };
+
+    const tick = now => {
+      const dt = lastT ? Math.min(0.032, (now - lastT) / 1000) : 0.016;
+      lastT = now;
+
+      let active = false;
+      if (!dragging) {
+        const targetX = isOn ? MAX_X : MIN_X;
+        const stiffness = 320;
+        const damping = 28;
+        const ax = (targetX - x) * stiffness - vx * damping;
+        vx += ax * dt;
+        x += vx * dt;
+        if (Math.abs(targetX - x) < 0.05 && Math.abs(vx) < 0.5) {
+          x = targetX;
+          vx = 0;
+        } else {
+          active = true;
+        }
+      }
+
+      if (Math.abs(targetSwell - swell) > 0.002) {
+        swell += (targetSwell - swell) * Math.min(1, dt * 18);
+        active = true;
+      } else {
+        swell = targetSwell;
+      }
+
+      renderThumb();
+      if (active || dragging) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+        lastT = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) {
+        lastT = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const setOn = (next, notify = true) => {
+      const b = Boolean(next);
+      if (b === isOn && notify) return;
+      isOn = b;
+      btn.setAttribute('aria-checked', isOn ? 'true' : 'false');
+      if (isOn) btn.setAttribute('data-on', '');
+      else btn.removeAttribute('data-on');
+
+      if (reduceMotion) {
+        x = isOn ? MAX_X : MIN_X;
+        vx = 0;
+        renderThumb();
+      } else {
+        ensureLoop();
+      }
+      if (notify) sendMsg('streamlit:setComponentValue', { value: isOn, dataType: 'json' });
+    };
+
+    const localX = clientX => {
+      const r = track.getBoundingClientRect();
+      return clientX - r.left;
+    };
+
+    btn.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || grip) return;
+      grip = {
+        id: e.pointerId,
+        grab: localX(e.clientX) - x,
+        moved: false,
+        startX: e.clientX,
+        onAtPress: isOn,
+        slop: e.pointerType === 'touch' ? 8 : 4
+      };
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      dragging = true;
+      btn.setAttribute('data-held', '');
+      targetSwell = reduceMotion ? 1 : 1.09;
+      ensureLoop();
+    });
+
+    btn.addEventListener('pointermove', e => {
+      if (!grip || grip.id !== e.pointerId) return;
+      if (!grip.moved && Math.abs(e.clientX - grip.startX) > grip.slop) grip.moved = true;
+      if (!grip.moved) return;
+      const nx = clamp(localX(e.clientX) - grip.grab, MIN_X, MAX_X);
+      vx = (nx - x) * 45;
+      x = nx;
+      setOn(nx > MID_X, true);
+      renderThumb();
+    });
+
+    const endPtr = (e, cancelled) => {
+      if (!grip || grip.id !== e.pointerId) return;
+      const g = grip;
+      grip = null;
+      dragging = false;
+      btn.removeAttribute('data-held');
+      try { btn.releasePointerCapture(e.pointerId); } catch {}
+      if (cancelled) setOn(g.onAtPress, true);
+      else if (!g.moved) setOn(!isOn, true);
+      skipClick = true;
+      setTimeout(() => { skipClick = false; }, 0);
+      targetSwell = !reduceMotion && track.matches(':hover') ? HOVER_SCALE : 1;
+      ensureLoop();
+    };
+
+    btn.addEventListener('pointerup', e => endPtr(e, false));
+    btn.addEventListener('pointercancel', e => endPtr(e, true));
+    btn.addEventListener('lostpointercapture', e => endPtr(e, true));
+    btn.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && !reduceMotion && !dragging) {
+        targetSwell = HOVER_SCALE;
+        ensureLoop();
+      }
+    });
+    btn.addEventListener('pointerleave', () => {
+      if (!dragging) {
+        targetSwell = 1;
+        ensureLoop();
+      }
+    });
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && grip) endPtr({ pointerId: grip.id }, true);
+    });
+    btn.addEventListener('click', () => {
+      if (skipClick) { skipClick = false; return; }
+      setOn(!isOn, true);
+    });
+
+    window.addEventListener('message', event => {
+      if (event.data && event.data.type === 'streamlit:render') {
+        const args = event.data.args || {};
+        if (args.label) lbl.textContent = args.label;
+        if (args.tooltip) {
+          tip.title = args.tooltip;
+          lbl.title = args.tooltip;
+        }
+        if (!initialized && typeof args.checked === 'boolean') {
+          setOn(args.checked, false);
+          x = isOn ? MAX_X : MIN_X;
+          renderThumb();
+          initialized = true;
+        }
+        sendMsg('streamlit:setFrameHeight', { height: 34 });
+      }
+    });
+
+    renderThumb();
+    sendMsg('streamlit:componentReady', { apiVersion: 1 });
+    sendMsg('streamlit:setFrameHeight', { height: 34 });
+  </script>
+</body>
+</html>
