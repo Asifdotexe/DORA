@@ -17,6 +17,8 @@ dependencies = [
     "pyarrow>=21.0.0,<22.0.0",
     "pydantic>=2.12.5,<3.0.0",
     "typer>=0.19.2,<0.20.0",
+    "matplotlib>=3.10.6,<4.0.0",
+    "seaborn>=0.13.2,<0.14.0",
 ]
 
 classifiers = [
@@ -34,11 +36,10 @@ Issues = "https://github.com/Asifdotexe/DORA/issues"
 cli = [
     "tqdm>=4.67.1,<5.0.0",
     "kagglehub==0.3.13",
+    "textual>=8.2.8",
 ]
 ui = [
     "streamlit>=1.53.0,<2.0.0",
-    "matplotlib>=3.10.6,<4.0.0",
-    "seaborn>=0.13.2,<0.14.0",
     "kagglehub==0.3.13",
 ]
 all = [
@@ -61,9 +62,14 @@ dev = [
 line-length = 120
 
 [tool.ruff.lint]
+extend-select = ["I"]
 ignore = [
     "B008",   # function-call-in-default-argument (B008)
 ]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
 
 [build-system]
 requires = ["hatchling"]

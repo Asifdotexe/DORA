@@ -101,3 +101,4 @@ Thumbs.db
 # VS Code specific
 .vscode/
 .ruff_cache/
+journal.md

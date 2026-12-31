@@ -110,15 +110,17 @@
 
                     {% if col.type == 'Numerical' %}
                     <ul class="stat-list">
-                        <li><span>Mean</span> <span>{{ col.stats.mean | round(2) }}</span></li>
-                        <li><span>Median</span> <span>{{ col.stats.median | round(2) }}</span></li>
-                        <li><span>Std Dev</span> <span>{{ col.stats.std | round(2) }}</span></li>
-                        <li><span>Min</span> <span>{{ col.stats.min | round(2) }}</span></li>
-                        <li><span>Max</span> <span>{{ col.stats.max | round(2) }}</span></li>
+                        <li><span>Mean</span> <span>{{ col.stats.mean | round(2) if col.stats.mean is not none else 'N/A' }}</span></li>
+                        <li><span>Median</span> <span>{{ col.stats.median | round(2) if col.stats.median is not none else 'N/A' }}</span></li>
+                        <li><span>Std Dev</span> <span>{{ col.stats.std | round(2) if col.stats.std is not none else 'N/A' }}</span></li>
+                        <li><span>Min</span> <span>{{ col.stats.min | round(2) if col.stats.min is not none else 'N/A' }}</span></li>
+                        <li><span>Max</span> <span>{{ col.stats.max | round(2) if col.stats.max is not none else 'N/A' }}</span></li>
                     </ul>
+                    {% if col.sparkline_base64 %}
                     <div class="sparkline">
-                        <img src="data:image/png;base64,{{ col.sparkline_base64 }}" alt="Distribution of {{ col.name }}">
+                        <img src="data:image/svg+xml;base64,{{ col.sparkline_base64 }}" alt="Distribution of {{ col.name }}">
                     </div>
+                    {% endif %}
 
                     {% elif col.type == 'Categorical' %}
                     <ul class="stat-list">
