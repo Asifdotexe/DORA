@@ -96,3 +96,70 @@
 
 ![Before vs After Stage Breakdown](benchmarks/before_vs_after_stages.png)
 ![Stage Speedup Summary](benchmarks/speedup_summary.png)
+
+#### Step 6: Streamlit Cloud Deployment Fix (`kagglehub` & `sys.path`)
+- **Moved `kagglehub==0.3.13` to core `dependencies` in `pyproject.toml`.**
+  - *Why:* Streamlit Cloud installs base `dependencies` from `pyproject.toml` without `[ui]` extras, causing `ModuleNotFoundError: No module named 'kagglehub'` on import.
+- **Added `src/` to `sys.path` at the top of `app.py`.**
+  - *Why:* Ensures `from dora.*` imports work both when `dora-eda` is installed as a package and when Streamlit Cloud runs `app.py` directly from a raw repo checkout.
+
+#### Step 7: Minimal, Editorial Streamlit UI Redesign (`app.py` + `.streamlit/config.toml`)
+- **Aligned `.streamlit/config.toml` and `app.py` with `report_template.html`'s design system.**
+  - *Why:* Switched from low-contrast `#4ecdc4` on mint `#F7FDFA` with gradient headings to `#1a535c` deep teal & `#0f172a` slate ink on `#ffffff` / `#f8fafc` surfaces, with `Inter` + `JetBrains Mono` typography.
+- **Removed >50% of visual clutter and click friction.**
+  - *Why:* Deleted all 4 `st.info` boilerplate banners, emoji prefixes, raw `st.json()` stat dumps, and the redundant `Load Local Data` button (local uploads now auto-load on file selection via `file_id` tracking).
+- **Replaced `st.expander` + `st.json()` in Profile tab with a 3-column HTML/CSS stat card grid.**
+  - *Why:* Numerical cards now show aligned tabular stats + inline SVG sparklines, and categorical cards show top-5 horizontal mini-bars—matching the exported HTML report and escaping all user strings with `html.escape()`.
+- **Fixed header clipping in `app.py` (`.block-container` `padding-top: 2rem` → `4.5rem`).**
+  - *Why:* Streamlit's fixed top toolbar (`stHeader`) is ~3.75rem tall; `2rem` top padding pushed the `DORA` wordmark underneath it.
+- **Applied anti-AI-slop, whitespace, border-reduction, contrast, and microinteraction rules to `app.py`.**
+  - *Why:* Replaced 4 equal-weight bordered KPI boxes with a borderless 1-hero (`Observations` 28px + numeric/categorical breakdown) + 3-secondary KPI layout on `#ffffff` over `#f4f6f8` canvas; removed all card/row/header borders; enforced a strict 4-step type scale (`12/14/18/28px`) and 4-step spacing scale (`6/12/24/48px`); made tables horizontal-only (`rgba(15, 23, 42, 0.07)`); added contextual dataset subtitle and subtle `doraFadeUp` transitions.
+- **Added DORA logo to the sidebar via `st.logo()` in `app.py`.**
+  - *Why:* Keeps the brand mark anchored cleanly at the top of the sidebar across all app states without crowding the main canvas.
+- **Added minimal 3-step onboarding and 1-click sample dataset loaders (`insurance.csv`, `titantic.csv`) to `app.py` empty state.**
+  - *Why:* Gives first-time visitors immediate context on what DORA does and lets them test regression or classification EDA in a single click without uploading a file first.
+- **Humanized all UI copy in `app.py` (removed AI-isms, em dashes, and jargon).**
+  - *Why:* Replaced phrases like "tabular dataset", "01 · Ingest", "target-centric", "self-contained report archive in one click", "Observations", "In-memory buffer", and "Reset workspace" with plain, direct human wording ("Upload or link a file", "Rows", "RAM used", "Start over", "Try Insurance data").
+- **Placed file upload and Kaggle URL input on the same view with an `or` divider in `app.py`.**
+  - *Why:* Eliminates the `Upload file` / `Kaggle dataset` tab switch so both input paths are immediately visible and scannable.
+- **Added a minimal ghost SVG empty-state card to the sidebar in `app.py`.**
+  - *Why:* Replaces the bare caption in the unpopulated sidebar with a centered monochrome ghost icon and clear microcopy (`Nothing loaded yet`).
+- **Moved sample dataset buttons (`Insurance`, `Titanic`) into the ingestion block above the Step 1–3 cards in `app.py`.**
+  - *Why:* Groups all three data input paths (file upload, Kaggle URL, sample datasets) together before the explanatory Step 1–3 overview.
+- **Added DORA's brand aqua accent (`#4ecdc4`) to `app.py` alongside primary `#1a535c` and neutral `#0f172a`/`#f4f6f8`.**
+  - *Why:* Matches `ACCENT_AQUA` in `src/dora/plots/styling.py` and `report_template.html`; applied sparingly to the hero KPI top rule, categorical mini-bar fills, Step 1–3 markers, and wordmark dot while keeping primary buttons high-contrast `#1a535c`.
+- **Improved visual hierarchy of `.dora-context-strip` in `app.py`.**
+  - *Why:* Replaced flat inline text (`Source ... Shape ... Types ...`) with a 3-column stacked label-over-value grid (`12px` uppercase labels over `18px` dataset/shape and `14px` column split) accented with a `3px` aqua left rule.
+- **Added a sidebar warning when `Target variable` is `None` in `app.py`.**
+  - *Why:* Makes it immediately clear before running that bivariate analysis is skipped without a target column.
+
+#### Step 8: Mathematical Target Inference Engine (`src/dora/target_suggester.py` + `app.py`)
+- **Built `suggest_targets()` using $R^2$, ANOVA $\eta^2$, and Cramér's $V^2$ with zero new dependencies.**
+  - *Why:* Filters out IDs, constants, and high-missingness columns, then ranks remaining candidates by how strongly the rest of the table explains them—subsampled via zero-copy strided slicing (`<=2,500` rows) for sub-50ms latency on 100k × 30 frames.
+  - *Prior:* Added a light tie-breaker for `{0, 1}` numeric/boolean binary labels and last-column position so `titantic.csv` ranks `Survived` #1 (above `Fare`, which correlates tightly with `Pclass`) and `insurance.csv` ranks `charges` #1.
+- **Wired cached 1-click `"Use suggested: <col>"` button into `app.py` sidebar.**
+  - *Why:* Surfaces the top candidate and its statistical reason when `Target variable` is `None`, without silently forcing a choice.
+- **Changed `Use suggested` to a borderless `tertiary` link button in `app.py` and added `src/dora/regression_checks.py`.**
+  - *Why:* Eliminates the look of two identical stacked boxes in the sidebar; adds pure-NumPy OLS assumption checks (Linearity $\Delta R^2$, Homoscedasticity $|r|$, Residual Skew/Kurtosis, Max VIF) with numeric evidence in the Bivariate tab for numeric targets.
+- **Made sidebar target suggestion non-clickable text and promoted Linear Regression Assumptions to a dedicated `Regression Check` tab with plain-English student explanations.**
+  - *Why:* Avoids a second clickable control under the selectbox, gives an explicit Pass/Warn verdict for the dataset, and explains *why* each failed assumption matters (e.g., skewed targets like `charges` pulling the line, heteroscedastic errors) in clear, non-jargon English.
+- **Moved `Run analysis` into the sidebar above a custom React-Bits-style red `HoldButton` (`src/dora/components/hold_button/index.html`) for `Hold to start over`.**
+  - *Why:* Keeps execution and reset together in the sidebar; the 1.2s liquid-wave fill (`#dc3745`) prevents accidental workspace wipes, implemented as a zero-build Streamlit component.
+- **Excluded binary `{0, 1}` targets (like `Survived`) from `check_linear_regression_assumptions()` and guarded `getattr(item, "explanation", "")`.**
+  - *Why:* Linear regression assumptions do not apply to binary classification targets, and `getattr` prevents `AttributeError` across Streamlit hot-reloads.
+- **Replaced all 4 section checkboxes in `app.py` with a zero-build `SectionToggle` Streamlit component (`src/dora/components/section_toggle/index.html`) ported from React Bits' `BellToggle`.**
+  - *Why:* Implements the damped pendulum swing (`ringKeyframes`), radiating rim waves, blur-crossfade labels (`Enable <section>` / `Disable <section>`), and `0.97` press scale in vanilla JS + Web Animations API with zero React/npm dependencies.
+- **Replaced the bell icon in `SectionToggle` with domain-specific EDA chart icons (`profile`, `univariate`, `bivariate`, `multivariate`).**
+  - *Why:* A notification bell didn't fit data analysis sections; each toggle now shows a crisp table/histogram/scatter/matrix icon with a subtle pop transition on click.
+- **Replaced `SectionToggle` with a zero-build `SquishSwitch` component (`src/dora/components/squish_switch/index.html`) + section tooltips, and auto-selected the suggested target by default in `app.py`.**
+  - *Why:* Implements spring-physics thumb travel, pointer drag-past-midpoint, velocity-coupled `scaleX`/`scaleY` squish, and hover swell in vanilla JS; adds plain-English tooltips for every section and auto-selects the top `suggest_targets()` column with its statistical reason in both the caption and `Target variable` tooltip.
+- **Aligned font family (`Inter`), height (`40px`), and full-width horizontal alignment between `Run analysis` and `Hold to start over`.**
+  - *Why:* Custom component iframes didn't import `Inter` and had `2px` horizontal body padding, causing a subtle font, height, and width mismatch with Streamlit's `st.button`.
+- **Ran a full `/humanizer` pass across `app.py` and `src/dora/regression_checks.py`.**
+  - *Why:* Removed remaining em dashes (`—`), predicate-position hyphens (`bell-shaped`, `tree-based`, `straight-line`, `one-column-at-a-time`), and stiff phrasing in tooltips, warnings, and regression explanations.
+- **Fixed all Impeccable audit findings and added a state-aware user-flow directive in `app.py` and `src/dora/target_suggester.py`.**
+  - *Why:* Removed border accents on rounded cards (`.dora-kpi-hero`, `.dora-context-strip`, `.dora-onboard-step`), raised `--muted` to `#475569` (>= 6.9:1) and alert text to `#713f12` (>= 8:1), aligned `img[data-testid="stLogo"]` `-1px` left, shortened the `Auto-selected` reason string with `text-wrap: balance` to prevent orphan wrapping, and made the header subtitle a clear 3-step directive across empty, loaded, and completed states.
+- **Upgraded empty-state onboarding in `app.py` to a visual "What you get in one click" preview.**
+  - *Why:* Replaced generic `Step 1 / 2 / 3` text cards with a 1-sentence value prop, purpose-labeled sample buttons (`Insurance (numeric target)`, `Titanic (yes/no target)`), and miniature SVG/pill previews of Profile, Charts, and Regression Check so new users immediately see what DORA produces and how to interact.
+- **Re-architected the empty-state layout in `app.py` to fit above the fold on a single laptop screen.**
+  - *Why:* Moved file upload and Kaggle URL + sample buttons side-by-side in a 2-column row and tightened header/card margins (`24px` header bottom, `16px` card padding) so the entire landing experience is visible without scrolling.
