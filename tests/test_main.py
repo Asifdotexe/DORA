@@ -3,12 +3,20 @@
 from pathlib import Path
 
 import pandas as pd
-from typer.testing import CliRunner
+import pytest
 
-from dora.main import app
+from dora.main import main
 
 
-def test_cli_run_prints_gui_callout(tmp_path: Path):
+def test_cli_version_flag(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    captured = capsys.readouterr()
+    assert "DORA v" in captured.out
+
+
+def test_cli_run_prints_gui_callout(tmp_path: Path, capsys):
     csv_path = tmp_path / "sample.csv"
     pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]}).to_csv(csv_path, index=False)
 
@@ -20,8 +28,7 @@ def test_cli_run_prints_gui_callout(tmp_path: Path):
         encoding="utf-8",
     )
 
-    runner = CliRunner()
-    result = runner.invoke(app, ["--config", str(cfg_path)])
-    assert result.exit_code == 0, result.output
-    assert "dora-eda[gui]" in result.output
+    main(["--config", str(cfg_path)])
+    captured = capsys.readouterr()
+    assert "dora-eda[gui]" in captured.out
     assert (out_dir / "eda_report.html").exists()
