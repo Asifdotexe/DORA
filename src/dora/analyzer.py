@@ -10,6 +10,7 @@ import pandas as pd
 
 from .plots import bivariate, multivariate, univariate
 from .profiling import generate_profile
+from .regression_checks import check_linear_regression_assumptions
 from .reporting.generator import create_report
 from .schema import Config
 
@@ -51,6 +52,12 @@ def run_analysis(df: pd.DataFrame, config: Config) -> dict[str, Any]:
         logger.info("--- Running Step: Multivariate ---")
         params = {"correlation_cols": config.multivariate_correlation_cols}
         report_data["multivariate_plots"] = multivariate.generate_plots(df, charts_dir, params)
+
+    if config.target_variable:
+        diag = check_linear_regression_assumptions(df, config.target_variable)
+        if diag:
+            report_data["regression_checks"] = diag
+            report_data["target_variable"] = config.target_variable
 
     logger.info("--- Generating HTML Report ---")
     create_report(report_data, output_dir)

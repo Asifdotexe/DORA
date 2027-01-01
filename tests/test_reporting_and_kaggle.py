@@ -8,6 +8,7 @@ import pandas as pd
 
 from dora.kaggle import download_files, extract_dataset_id, is_kaggle_url
 from dora.profiling import generate_profile
+from dora.regression_checks import check_linear_regression_assumptions
 from dora.reporting.generator import create_report
 
 
@@ -25,6 +26,23 @@ def test_create_report_handles_all_nan_and_escapes_html(tmp_path: Path):
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert "&lt;b&gt;Test&lt;/b&gt;" in html
     assert "data:image/svg+xml;base64," in html
+    assert "Duplicates" in html
+    assert "Memory" in html
+
+
+def test_create_report_renders_regression_checks(tmp_path: Path):
+    rng = np.random.default_rng(7)
+    x = rng.normal(size=100)
+    df = pd.DataFrame({"x": x, "y": 2.0 * x + rng.normal(scale=0.2, size=100)})
+    profile = generate_profile(df)
+    diag = check_linear_regression_assumptions(df, "y")
+    create_report(
+        {"title": "Reg Report", "profile": profile, "regression_checks": diag, "target_variable": "y"},
+        tmp_path,
+    )
+    html = (tmp_path / "eda_report.html").read_text(encoding="utf-8")
+    assert "Linear regression check" in html
+    assert "passes all 4 linear regression checks" in html
 
 
 def test_kaggle_url_helpers_and_mocked_download(tmp_path: Path):

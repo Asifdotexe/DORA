@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDA Report for insurance.csv</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0f172a;
+            --muted: #475569;
+            --canvas: #f4f6f8;
+            --surface: #ffffff;
+            --accent: #1a535c;
+            --accent-aqua: #4ecdc4;
+            --accent-soft: #e6f4f1;
+            --rule: rgba(15, 23, 42, 0.07);
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            margin: 0;
+            padding: 0;
+            line-height: 1.55;
+            font-size: 14px;
+        }
+        .header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--rule);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .brand-row {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+        .wordmark {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.03em;
+        }
+        .header-meta h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink);
+        }
+        .header-meta p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 2px 0 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        main {
+            padding: 40px 24px 64px;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+        section {
+            margin-bottom: 48px;
+        }
+        h2.section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            margin: 0 0 24px;
+        }
+
+        /* Hero + Secondary KPIs */
+        .kpi-layout {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .kpi-hero-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-top: 6px;
+            line-height: 1.15;
+        }
+        .kpi-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-top: 6px;
+        }
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .stat-card-header h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .stat-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            font-size: 14px;
+        }
+        .stat-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        .stat-list li span:first-child { color: var(--muted); }
+        .stat-list li span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .sparkline {
+            width: 100%;
+            height: 44px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .sparkline img {
+            width: 100%;
+            height: 44px;
+            object-fit: fill;
+        }
+
+        .mini-bar-chart {
+            list-style: none;
+            padding: 0;
+            margin: 6px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mini-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+        }
+        .mini-bar-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+            width: 96px;
+            color: var(--muted);
+        }
+        .mini-bar-bg {
+            flex-grow: 1;
+            background-color: var(--canvas);
+            border-radius: 4px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .mini-bar-fill {
+            height: 100%;
+            background-color: var(--accent-aqua);
+            border-radius: 4px;
+        }
+        .mini-bar-count {
+            width: 44px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        /* Tables: horizontal-only 7% opacity dividers */
+        .table-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .table-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 12px;
+            color: var(--ink);
+        }
+        .table-container { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: none;
+            border-bottom: 1px solid var(--rule);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        thead th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* Chart cards */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 24px;
+        }
+        .chart-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+        .chart-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        /* Regression Diagnostics */
+        .diag-banner {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .diag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .diag-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+        .diag-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .pill-pass {
+            color: #0f766e;
+            background: #e6f4f1;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .pill-warn {
+            color: #713f12;
+            background: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .diag-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-top: 8px;
+        }
+        .diag-ev {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .diag-exp {
+            font-size: 13px;
+            color: var(--ink);
+            margin-top: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-layout { grid-template-columns: 1fr 1fr; }
+            .chart-container, .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand-row">
+                <div class="wordmark">DORA<span style="color:var(--accent-aqua);">.</span></div>
+                <div class="header-meta">
+                    <h1>EDA Report for insurance.csv</h1>
+                    <p>Generated on 2026-12-31 14:05:01</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#profiling">Overview</a>
+                <a href="#univariate">Univariate</a>
+                <a href="#bivariate">Bivariate</a>
+                <a href="#multivariate">Multivariate</a>
+                <a href="#regression">Regression Check</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        
+        <section id="profiling">
+            <h2 class="section-title">Overview</h2>
+
+            
+            
+            
+            
+            
+            
+
+            <div class="kpi-layout">
+                <div class="kpi-card">
+                    <div class="kpi-label">Rows</div>
+                    <div class="kpi-hero-val">1,338</div>
+                    <div class="kpi-sub">7 columns · 4 numeric · 3 categorical</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Columns</div>
+                    <div class="kpi-val">7</div>
+                    <div class="kpi-sub">4 num / 3 cat</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Duplicates</div>
+                    <div class="kpi-val">1</div>
+                    <div class="kpi-sub">0.1% of rows</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Memory</div>
+                    <div class="kpi-val">73.3 KB</div>
+                    <div class="kpi-sub">RAM used</div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="age">age</h3>
+                        <span class="badge">Numerical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Mean</span> <span>39.21</span></li>
+                        <li><span>Median</span> <span>39.0</span></li>
+                        <li><span>Std</span> <span>14.05</span></li>
+                        <li><span>Min</span> <span>18.0</span></li>
+                        <li><span>Max</span> <span>64.0</span></li>
+                    </ul>
+                    
+                    <div class="sparkline">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNDUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjAuMDAiIHk9IjQuMDAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjQxLjAwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjEwLjAwIiB5PSIyNy45NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTcuMDYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjAuMDAiIHk9IjI4LjI0IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxNi43NiIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIzMC4wMCIgeT0iMjguMjQiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjE2Ljc2IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjQwLjAwIiB5PSIyOC4yNCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTYuNzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iNTAuMDAiIHk9IjI4LjU0IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxNi40NiIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI2MC4wMCIgeT0iMjguODQiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjE2LjE2IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjcwLjAwIiB5PSIyOS40NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTUuNTYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iODAuMDAiIHk9IjI5Ljc0IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxNS4yNiIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI5MC4wMCIgeT0iMzAuMDQiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjE0Ljk2IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjEwMC4wMCIgeT0iMzAuMDQiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjE0Ljk2IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjExMC4wMCIgeT0iMzYuOTIiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjguMDgiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTIwLjAwIiB5PSIyOC44NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTYuMTYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTMwLjAwIiB5PSIyOC44NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTYuMTYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTQwLjAwIiB5PSIyNy42NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTcuMzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTUwLjAwIiB5PSIyNy42NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTcuMzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTYwLjAwIiB5PSIyNy45NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTcuMDYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTcwLjAwIiB5PSIyNy42NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTcuMzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTgwLjAwIiB5PSIyOC4yNCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTYuNzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTkwLjAwIiB5PSIyOS40NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTUuNTYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjAwLjAwIiB5PSIyOS43NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTUuMjYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjEwLjAwIiB5PSIzMC42NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTQuMzYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjIwLjAwIiB5PSIzMS4yMyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTMuNzciIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjMwLjAwIiB5PSIzMS41MyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMTMuNDciIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PC9zdmc+" alt="Distribution of age">
+                    </div>
+                    
+
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="sex">sex</h3>
+                        <span class="badge">Categorical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Unique</span> <span>2</span></li>
+                        <li><span>Top</span> <span title="male">male</span></li>
+                    </ul>
+                    <ul class="mini-bar-chart">
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="male">male</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 100.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">676</span>
+                        </li>
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="female">female</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 98.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">662</span>
+                        </li>
+                        
+                    </ul>
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="bmi">bmi</h3>
+                        <span class="badge">Numerical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Mean</span> <span>30.66</span></li>
+                        <li><span>Median</span> <span>30.4</span></li>
+                        <li><span>Std</span> <span>6.1</span></li>
+                        <li><span>Min</span> <span>15.96</span></li>
+                        <li><span>Max</span> <span>53.13</span></li>
+                    </ul>
+                    
+                    <div class="sparkline">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNDUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjAuMDAiIHk9IjQyLjA3IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIyLjkzIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjEwLjAwIiB5PSI0MC42MSIgd2lkdGg9IjkuMDAiIGhlaWdodD0iNC4zOSIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIyMC4wMCIgeT0iMzUuNjMiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjkuMzciIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMzAuMDAiIHk9IjMxLjUzIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxMy40NyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI0MC4wMCIgeT0iMjQuMjEiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjIwLjc5IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjUwLjAwIiB5PSIxOS44MSIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMjUuMTkiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iNjAuMDAiIHk9IjExLjYxIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIzMy4zOSIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI3MC4wMCIgeT0iNy41MSIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMzcuNDkiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iODAuMDAiIHk9IjEwLjc0IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIzNC4yNiIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI5MC4wMCIgeT0iNC4wMCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iNDEuMDAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTAwLjAwIiB5PSIxMC43NCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMzQuMjYiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTEwLjAwIiB5PSI5LjI3IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIzNS43MyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxMjAuMDAiIHk9IjE5LjIzIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIyNS43NyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxMzAuMDAiIHk9IjIwLjY5IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIyNC4zMSIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxNDAuMDAiIHk9IjMwLjA2IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxNC45NCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxNTAuMDAiIHk9IjMxLjI0IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxMy43NiIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxNjAuMDAiIHk9IjM3LjA5IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSI3LjkxIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjE3MC4wMCIgeT0iNDAuNjEiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjQuMzkiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTgwLjAwIiB5PSI0Mi4wNyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMi45MyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxOTAuMDAiIHk9IjQyLjA3IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIyLjkzIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjIwMC4wMCIgeT0iNDMuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjEuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjEwLjAwIiB5PSI0My41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMS41MCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIyMjAuMDAiIHk9IjQzLjUwIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxLjUwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjIzMC4wMCIgeT0iNDMuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjEuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PC9zdmc+" alt="Distribution of bmi">
+                    </div>
+                    
+
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="children">children</h3>
+                        <span class="badge">Numerical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Mean</span> <span>1.09</span></li>
+                        <li><span>Median</span> <span>1.0</span></li>
+                        <li><span>Std</span> <span>1.21</span></li>
+                        <li><span>Min</span> <span>0.0</span></li>
+                        <li><span>Max</span> <span>5.0</span></li>
+                    </ul>
+                    
+                    <div class="sparkline">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNDUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjAuMDAiIHk9IjQuMDAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjQxLjAwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjQwLjAwIiB5PSIyMS44NiIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMjMuMTQiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iOTAuMDAiIHk9IjI3Ljg2IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxNy4xNCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxNDAuMDAiIHk9IjMzLjc5IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxMS4yMSIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxOTAuMDAiIHk9IjQzLjIxIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxLjc5IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjIzMC4wMCIgeT0iNDMuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjEuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PC9zdmc+" alt="Distribution of children">
+                    </div>
+                    
+
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="smoker">smoker</h3>
+                        <span class="badge">Categorical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Unique</span> <span>2</span></li>
+                        <li><span>Top</span> <span title="no">no</span></li>
+                    </ul>
+                    <ul class="mini-bar-chart">
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="no">no</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 100.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">1064</span>
+                        </li>
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="yes">yes</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 26.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">274</span>
+                        </li>
+                        
+                    </ul>
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="region">region</h3>
+                        <span class="badge">Categorical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Unique</span> <span>4</span></li>
+                        <li><span>Top</span> <span title="southeast">southeast</span></li>
+                    </ul>
+                    <ul class="mini-bar-chart">
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="southeast">southeast</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 100.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">364</span>
+                        </li>
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="southwest">southwest</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 89.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">325</span>
+                        </li>
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="northwest">northwest</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 89.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">325</span>
+                        </li>
+                        
+                        <li class="mini-bar">
+                            <span class="mini-bar-label" title="northeast">northeast</span>
+                            <div class="mini-bar-bg">
+                                <div class="mini-bar-fill" style="width: 89.0%;"></div>
+                            </div>
+                            <span class="mini-bar-count">324</span>
+                        </li>
+                        
+                    </ul>
+                    
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3 title="charges">charges</h3>
+                        <span class="badge">Numerical</span>
+                    </div>
+
+                    
+                    <ul class="stat-list">
+                        <li><span>Mean</span> <span>13270.42</span></li>
+                        <li><span>Median</span> <span>9382.03</span></li>
+                        <li><span>Std</span> <span>12110.01</span></li>
+                        <li><span>Min</span> <span>1121.87</span></li>
+                        <li><span>Max</span> <span>63770.43</span></li>
+                    </ul>
+                    
+                    <div class="sparkline">
+                        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgNDUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDUiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjAuMDAiIHk9IjQuMDAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjQxLjAwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjEwLjAwIiB5PSIxMC41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMzQuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjAuMDAiIHk9IjEzLjMzIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIzMS42NyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIzMC4wMCIgeT0iMTYuMzMiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjI4LjY3IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjQwLjAwIiB5PSIyMS44MyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMjMuMTciIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iNTAuMDAiIHk9IjM2LjUwIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSI4LjUwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjYwLjAwIiB5PSIzNy4xNyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iNy44MyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSI3MC4wMCIgeT0iMzcuMTciIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjcuODMiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iODAuMDAiIHk9IjM5LjY3IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSI1LjMzIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjkwLjAwIiB5PSI0MC42NyIgd2lkdGg9IjkuMDAiIGhlaWdodD0iNC4zMyIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxMDAuMDAiIHk9IjQxLjgzIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIzLjE3IiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjExMC4wMCIgeT0iNDMuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjEuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTIwLjAwIiB5PSI0MS41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMy41MCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxMzAuMDAiIHk9IjQwLjUwIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSI0LjUwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjE0MC4wMCIgeT0iMzkuODMiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjUuMTciIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTUwLjAwIiB5PSI0MS41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMy41MCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxNjAuMDAiIHk9IjQyLjE3IiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIyLjgzIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjE3MC4wMCIgeT0iNDEuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjMuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMTgwLjAwIiB5PSI0My41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMS41MCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIxOTAuMDAiIHk9IjQzLjUwIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxLjUwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjxyZWN0IHg9IjIwMC4wMCIgeT0iNDMuNTAiIHdpZHRoPSI5LjAwIiBoZWlnaHQ9IjEuNTAiIGZpbGw9IiMxYTUzNWMiIHJ4PSIxIi8+PHJlY3QgeD0iMjIwLjAwIiB5PSI0My41MCIgd2lkdGg9IjkuMDAiIGhlaWdodD0iMS41MCIgZmlsbD0iIzFhNTM1YyIgcng9IjEiLz48cmVjdCB4PSIyMzAuMDAiIHk9IjQzLjUwIiB3aWR0aD0iOS4wMCIgaGVpZ2h0PSIxLjUwIiBmaWxsPSIjMWE1MzVjIiByeD0iMSIvPjwvc3ZnPg==" alt="Distribution of charges">
+                    </div>
+                    
+
+                    
+                </div>
+                
+            </div>
+
+            
+        </section>
+        
+
+        
+        <section id="univariate">
+            <h2 class="section-title">Univariate analysis</h2>
+            <div class="chart-container">
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Age Histogram</div>
+                    <img src="charts/univariate_age_histogram.png" alt="Univariate Age Histogram">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Age Boxplot</div>
+                    <img src="charts/univariate_age_boxplot.png" alt="Univariate Age Boxplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Bmi Histogram</div>
+                    <img src="charts/univariate_bmi_histogram.png" alt="Univariate Bmi Histogram">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Bmi Boxplot</div>
+                    <img src="charts/univariate_bmi_boxplot.png" alt="Univariate Bmi Boxplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Children Histogram</div>
+                    <img src="charts/univariate_children_histogram.png" alt="Univariate Children Histogram">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Children Boxplot</div>
+                    <img src="charts/univariate_children_boxplot.png" alt="Univariate Children Boxplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Charges Histogram</div>
+                    <img src="charts/univariate_charges_histogram.png" alt="Univariate Charges Histogram">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Charges Boxplot</div>
+                    <img src="charts/univariate_charges_boxplot.png" alt="Univariate Charges Boxplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Sex Barplot</div>
+                    <img src="charts/univariate_sex_barplot.png" alt="Univariate Sex Barplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Smoker Barplot</div>
+                    <img src="charts/univariate_smoker_barplot.png" alt="Univariate Smoker Barplot">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Univariate Region Barplot</div>
+                    <img src="charts/univariate_region_barplot.png" alt="Univariate Region Barplot">
+                </div>
+                
+            </div>
+        </section>
+        
+
+        
+        <section id="bivariate">
+            <h2 class="section-title">Bivariate analysis</h2>
+            <div class="chart-container">
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Age Vs Charges</div>
+                    <img src="charts/bivariate_age_vs_charges.png" alt="Bivariate Age Vs Charges">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Sex Vs Charges</div>
+                    <img src="charts/bivariate_sex_vs_charges.png" alt="Bivariate Sex Vs Charges">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Bmi Vs Charges</div>
+                    <img src="charts/bivariate_bmi_vs_charges.png" alt="Bivariate Bmi Vs Charges">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Children Vs Charges</div>
+                    <img src="charts/bivariate_children_vs_charges.png" alt="Bivariate Children Vs Charges">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Smoker Vs Charges</div>
+                    <img src="charts/bivariate_smoker_vs_charges.png" alt="Bivariate Smoker Vs Charges">
+                </div>
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Bivariate Region Vs Charges</div>
+                    <img src="charts/bivariate_region_vs_charges.png" alt="Bivariate Region Vs Charges">
+                </div>
+                
+            </div>
+        </section>
+        
+
+        
+        <section id="multivariate">
+            <h2 class="section-title">Multivariate analysis</h2>
+            <div class="chart-container">
+                
+                <div class="chart-card">
+                    
+                    <div class="chart-title">Multivariate Correlation Matrix</div>
+                    <img src="charts/multivariate_correlation_matrix.png" alt="Multivariate Correlation Matrix">
+                </div>
+                
+            </div>
+        </section>
+        
+
+        
+        <section id="regression">
+            <h2 class="section-title">Linear regression check</h2>
+            
+            <div class="diag-banner">
+                
+                <span class="pill-warn">Warn</span> &nbsp;charges failed 2 of 4 linear regression checks, so a plain linear model may mislead you here.
+                
+            </div>
+            <div class="diag-grid">
+                
+                <div class="diag-card">
+                    <div class="diag-head">
+                        <span>Linearity</span>
+                        <span class="pill-pass">Pass</span>
+                    </div>
+                    <div class="diag-metric">R² 0.75</div>
+                    <div class="diag-ev"><strong>Evidence:</strong> OLS R²=0.75, quadratic ΔR²=0.024</div>
+                    <div class="diag-exp">The features and target follow a straight line.</div>
+                </div>
+                
+                <div class="diag-card">
+                    <div class="diag-head">
+                        <span>Homoscedasticity</span>
+                        <span class="pill-warn">Warn</span>
+                    </div>
+                    <div class="diag-metric">|r| 0.50</div>
+                    <div class="diag-ev"><strong>Evidence:</strong> |r(|resid|, fitted)|=0.50</div>
+                    <div class="diag-exp">Prediction errors grow larger as the predicted value increases (|r|=0.50). Confidence intervals and p-values will be unreliable; try transforming the target (like log1p).</div>
+                </div>
+                
+                <div class="diag-card">
+                    <div class="diag-head">
+                        <span>Residual normality</span>
+                        <span class="pill-warn">Warn</span>
+                    </div>
+                    <div class="diag-metric">skew 1.21</div>
+                    <div class="diag-ev"><strong>Evidence:</strong> skew=1.21, excess kurtosis=2.65</div>
+                    <div class="diag-exp">The leftover errors are lopsided or heavy tailed (skew=1.21, kurtosis=2.65). Skewed targets like prices or charges can pull the line off; try log1p(charges).</div>
+                </div>
+                
+                <div class="diag-card">
+                    <div class="diag-head">
+                        <span>Multicollinearity</span>
+                        <span class="pill-pass">Pass</span>
+                    </div>
+                    <div class="diag-metric">VIF 1.01</div>
+                    <div class="diag-ev"><strong>Evidence:</strong> max VIF=1.01</div>
+                    <div class="diag-exp">Your numeric input columns are independent enough that each feature&#39;s effect is clear.</div>
+                </div>
+                
+            </div>
+        </section>
+        
+    </main>
+</body>
+</html>

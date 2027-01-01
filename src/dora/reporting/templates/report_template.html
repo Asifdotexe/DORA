@@ -6,105 +6,444 @@
     <title>{{ title }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-blue: #1a535c;
+            --ink: #0f172a;
+            --muted: #475569;
+            --canvas: #f4f6f8;
+            --surface: #ffffff;
+            --accent: #1a535c;
             --accent-aqua: #4ecdc4;
-            --background-color: #f8f9fa;
-            --text-color: #212529;
-            --muted-text-color: #6c757d;
-            --border-color: #dee2e6;
-            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            --border-radius: 12px;
+            --accent-soft: #e6f4f1;
+            --rule: rgba(15, 23, 42, 0.07);
+            --radius: 12px;
         }
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Lato', sans-serif;
-            background-color: var(--background-color);
-            color: var(--text-color);
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
             margin: 0;
             padding: 0;
-            line-height: 1.6;
+            line-height: 1.55;
+            font-size: 14px;
         }
         .header {
-            background-color: white;
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--rule);
             position: sticky;
             top: 0;
             z-index: 1000;
         }
-        .logo-container img { width: 110px; }
-        .header-text h1 { font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--primary-blue); }
-        .header-text p { font-size: 0.9rem; color: var(--muted-text-color); margin: 0; }
-        main { padding: 2.5rem; max-width: 1800px; margin: 0 auto; }
-        section { margin-bottom: 3.5rem; }
-        h2.section-title { font-size: 1.75rem; font-weight: 700; color: var(--primary-blue); border-bottom: 3px solid var(--accent-aqua); padding-bottom: 0.75rem; margin-bottom: 2rem; }
-        .card { background-color: white; border: 1px solid var(--border-color); border-radius: var(--border-radius); box-shadow: var(--card-shadow); margin-bottom: 1.5rem; overflow: hidden; }
-        .card-header { padding: 1rem 1.5rem; background-color: #f8f9fa; border-bottom: 1px solid var(--border-color); font-weight: 700; color: var(--primary-blue); }
-        .card-body { padding: 1.5rem; }
-        .chart-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem; }
-        .chart-card img { width: 100%; height: auto; border-top: 1px solid var(--border-color); }
+        .header-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .brand-row {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+        }
+        .wordmark {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.03em;
+        }
+        .header-meta h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink);
+        }
+        .header-meta p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 2px 0 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        main {
+            padding: 40px 24px 64px;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+        section {
+            margin-bottom: 48px;
+        }
+        h2.section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            margin: 0 0 24px;
+        }
+
+        /* Hero + Secondary KPIs */
+        .kpi-layout {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .kpi-hero-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-top: 6px;
+            line-height: 1.15;
+        }
+        .kpi-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-top: 6px;
+        }
+        .kpi-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .stat-card-header h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--ink);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        .stat-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            font-size: 14px;
+        }
+        .stat-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        .stat-list li span:first-child { color: var(--muted); }
+        .stat-list li span:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .sparkline {
+            width: 100%;
+            height: 44px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+        .sparkline img {
+            width: 100%;
+            height: 44px;
+            object-fit: fill;
+        }
+
+        .mini-bar-chart {
+            list-style: none;
+            padding: 0;
+            margin: 6px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mini-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+        }
+        .mini-bar-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+            width: 96px;
+            color: var(--muted);
+        }
+        .mini-bar-bg {
+            flex-grow: 1;
+            background-color: var(--canvas);
+            border-radius: 4px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .mini-bar-fill {
+            height: 100%;
+            background-color: var(--accent-aqua);
+            border-radius: 4px;
+        }
+        .mini-bar-count {
+            width: 44px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--ink);
+            font-size: 12px;
+        }
+
+        /* Tables: horizontal-only 7% opacity dividers */
+        .table-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .table-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 12px;
+            color: var(--ink);
+        }
         .table-container { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
-        thead th { background-color: var(--primary-blue); color: white; font-weight: 700; }
-        tbody tr:nth-child(even) { background-color: #f8f9fa; }
-        tbody tr:hover { background-color: #e9ecef; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: none;
+            border-bottom: 1px solid var(--rule);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 14px;
+        }
+        thead th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            font-weight: 600;
+        }
 
-        /* --- New Stat Card Styles --- */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
-        .stat-card { background: white; border-radius: var(--border-radius); box-shadow: var(--card-shadow); padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-        .stat-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .stat-card-header h3 { font-size: 1.1rem; font-weight: 700; margin: 0; color: var(--primary-blue); }
-        .stat-card-header .badge { font-family: 'Roboto Mono', monospace; font-size: 0.75rem; background-color: #e9ecef; color: var(--muted-text-color); padding: 0.25rem 0.5rem; border-radius: 6px; }
-        .stat-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; }
-        .stat-list li { display: flex; justify-content: space-between; flex-basis: 48%; }
-        .stat-list li span:first-child { color: var(--muted-text-color); }
-        .stat-list li span:last-child { font-weight: 700; }
-        .sparkline { width: 100%; height: 60px; display: flex; align-items: center; justify-content: center; }
-        .sparkline img { max-width: 100%; max-height: 100%; }
+        /* Chart cards */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 24px;
+        }
+        .chart-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+        .chart-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
 
-        /* Mini bar chart for categorical stats */
-        .mini-bar-chart { list-style: none; padding: 0; margin-top: 1rem; }
-        .mini-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; font-size: 0.85rem; }
-        .mini-bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; width: 120px; color: var(--muted-text-color); }
-        .mini-bar-bg { flex-grow: 1; background-color: #e9ecef; border-radius: 4px; height: 20px; }
-        .mini-bar-fill { height: 100%; background-color: var(--accent-aqua); border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 5px; color: white; font-size: 0.75rem; }
+        /* Regression Diagnostics */
+        .diag-banner {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+        .diag-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .diag-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+        .diag-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .pill-pass {
+            color: #0f766e;
+            background: #e6f4f1;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .pill-warn {
+            color: #713f12;
+            background: #fef3c7;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .diag-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-top: 8px;
+        }
+        .diag-ev {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+        .diag-exp {
+            font-size: 13px;
+            color: var(--ink);
+            margin-top: 8px;
+        }
 
-        @media (max-width: 768px) {
-            .header { flex-direction: column; align-items: flex-start; gap: 1rem; }
-            main { padding: 1.5rem; }
+        @media (max-width: 900px) {
+            .kpi-layout { grid-template-columns: 1fr 1fr; }
             .chart-container, .stats-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="logo-container">
-            <img src="https://raw.githubusercontent.com/Asifdotexe/DORA/main/data/assets/dora-updated-concept.png">
-        </div>
-        <div class="header-text">
-            <h1>{{ title }}</h1>
-            <p>Generated on {{ generation_time }}</p>
+        <div class="header-inner">
+            <div class="brand-row">
+                <div class="wordmark">DORA<span style="color:var(--accent-aqua);">.</span></div>
+                <div class="header-meta">
+                    <h1>{{ title }}</h1>
+                    <p>Generated on {{ generation_time }}</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                {% if profile %}<a href="#profiling">Overview</a>{% endif %}
+                {% if univariate_plots %}<a href="#univariate">Univariate</a>{% endif %}
+                {% if bivariate_plots %}<a href="#bivariate">Bivariate</a>{% endif %}
+                {% if multivariate_plots %}<a href="#multivariate">Multivariate</a>{% endif %}
+                {% if regression_checks %}<a href="#regression">Regression Check</a>{% endif %}
+            </nav>
         </div>
     </header>
 
     <main>
         {% if profile %}
         <section id="profiling">
-            <h2 class="section-title">Analysis Overview</h2>
+            <h2 class="section-title">Overview</h2>
 
-            <!-- Stat Card Grid -->
+            {% set rows = profile.dataset_shape[0] %}
+            {% set cols = profile.dataset_shape[1] %}
+            {% set dups = profile.duplicates | default(0) %}
+            {% set dup_pct = ((dups / rows * 100) | round(1)) if rows > 0 else 0.0 %}
+            {% set num_cols = profile.column_profiles | selectattr('type', 'equalto', 'Numerical') | list | length %}
+            {% set cat_cols = profile.column_profiles | length - num_cols %}
+
+            <div class="kpi-layout">
+                <div class="kpi-card">
+                    <div class="kpi-label">Rows</div>
+                    <div class="kpi-hero-val">{{ "{:,}".format(rows) }}</div>
+                    <div class="kpi-sub">{{ "{:,}".format(cols) }} columns · {{ num_cols }} numeric · {{ cat_cols }} categorical</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Columns</div>
+                    <div class="kpi-val">{{ "{:,}".format(cols) }}</div>
+                    <div class="kpi-sub">{{ num_cols }} num / {{ cat_cols }} cat</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Duplicates</div>
+                    <div class="kpi-val">{{ "{:,}".format(dups) }}</div>
+                    <div class="kpi-sub">{{ dup_pct }}% of rows</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Memory</div>
+                    <div class="kpi-val">{{ profile.memory_usage | default('N/A') }}</div>
+                    <div class="kpi-sub">RAM used</div>
+                </div>
+            </div>
+
             <div class="stats-grid">
                 {% for col in profile.column_profiles %}
                 <div class="stat-card">
                     <div class="stat-card-header">
-                        <h3>{{ col.name }}</h3>
+                        <h3 title="{{ col.name }}">{{ col.name }}</h3>
                         <span class="badge">{{ col.type }}</span>
                     </div>
 
@@ -112,7 +451,7 @@
                     <ul class="stat-list">
                         <li><span>Mean</span> <span>{{ col.stats.mean | round(2) if col.stats.mean is not none else 'N/A' }}</span></li>
                         <li><span>Median</span> <span>{{ col.stats.median | round(2) if col.stats.median is not none else 'N/A' }}</span></li>
-                        <li><span>Std Dev</span> <span>{{ col.stats.std | round(2) if col.stats.std is not none else 'N/A' }}</span></li>
+                        <li><span>Std</span> <span>{{ col.stats.std | round(2) if col.stats.std is not none else 'N/A' }}</span></li>
                         <li><span>Min</span> <span>{{ col.stats.min | round(2) if col.stats.min is not none else 'N/A' }}</span></li>
                         <li><span>Max</span> <span>{{ col.stats.max | round(2) if col.stats.max is not none else 'N/A' }}</span></li>
                     </ul>
@@ -124,18 +463,17 @@
 
                     {% elif col.type == 'Categorical' %}
                     <ul class="stat-list">
-                        <li><span>Unique Values</span> <span>{{ col.stats.unique_values }}</span></li>
-                        <li style="flex-basis: 100%;"><span>Most Frequent</span> <span>{{ col.stats.top_value }}</span></li>
+                        <li><span>Unique</span> <span>{{ col.stats.unique_values }}</span></li>
+                        <li><span>Top</span> <span title="{{ col.stats.top_value }}">{{ col.stats.top_value }}</span></li>
                     </ul>
                     <ul class="mini-bar-chart">
                         {% for category, count in col.stats.top_5_counts.items() %}
                         <li class="mini-bar">
                             <span class="mini-bar-label" title="{{ category }}">{{ category }}</span>
                             <div class="mini-bar-bg">
-                                <div class="mini-bar-fill" style="width: {{ (count / col.stats.top_5_max_count * 100) | round }}%;">
-                                    {{ count }}
-                                </div>
+                                <div class="mini-bar-fill" style="width: {{ (count / col.stats.top_5_max_count * 100) | round if col.stats.top_5_max_count > 0 else 0 }}%;"></div>
                             </div>
+                            <span class="mini-bar-count">{{ count }}</span>
                         </li>
                         {% endfor %}
                     </ul>
@@ -144,32 +482,26 @@
                 {% endfor %}
             </div>
 
-            <!-- Missing Values Table (if any) -->
-            <!-- CORRECTED: Check for the existence of the HTML string directly. -->
             {% if profile.missing_values_html %}
-            <div class="card" style="margin-top: 2rem;">
-                <div class="card-header">
-                    Missing Values
-                </div>
-                <div class="card-body table-container">
+            <div class="table-card">
+                <h3>Missing values</h3>
+                <div class="table-container">
                     {{ profile.missing_values_html | safe }}
                 </div>
             </div>
             {% endif %}
-
         </section>
         {% endif %}
 
         {% if univariate_plots %}
         <section id="univariate">
-            <h2 class="section-title">Univariate Analysis</h2>
+            <h2 class="section-title">Univariate analysis</h2>
             <div class="chart-container">
                 {% for plot in univariate_plots %}
-                <div class="card chart-card">
-                    <div class="card-header">
-                        {{ plot.replace('_', ' ').replace('.png', '') | title }}
-                    </div>
-                    <img src="charts/{{ plot }}" alt="{{ plot.replace('_', ' ').replace('.png', '') | title }}">
+                <div class="chart-card">
+                    {% set caption = plot.replace('_', ' ').replace('.png', '') | title %}
+                    <div class="chart-title">{{ caption }}</div>
+                    <img src="charts/{{ plot }}" alt="{{ caption }}">
                 </div>
                 {% endfor %}
             </div>
@@ -178,12 +510,12 @@
 
         {% if bivariate_plots %}
         <section id="bivariate">
-            <h2 class="section-title">Bivariate Analysis</h2>
+            <h2 class="section-title">Bivariate analysis</h2>
             <div class="chart-container">
                 {% for plot in bivariate_plots %}
-                <div class="card chart-card">
+                <div class="chart-card">
                     {% set caption = plot.replace('_', ' ').replace('.png', '') | title %}
-                    <div class="card-header">{{ caption }}</div>
+                    <div class="chart-title">{{ caption }}</div>
                     <img src="charts/{{ plot }}" alt="{{ caption }}">
                 </div>
                 {% endfor %}
@@ -193,13 +525,40 @@
 
         {% if multivariate_plots %}
         <section id="multivariate">
-            <h2 class="section-title">Multivariate Analysis</h2>
+            <h2 class="section-title">Multivariate analysis</h2>
             <div class="chart-container">
                 {% for plot in multivariate_plots %}
-                <div class="card chart-card">
+                <div class="chart-card">
                     {% set caption = plot.replace('_', ' ').replace('.png', '') | title %}
-                    <div class="card-header">{{ caption }}</div>
+                    <div class="chart-title">{{ caption }}</div>
                     <img src="charts/{{ plot }}" alt="{{ caption }}">
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if regression_checks %}
+        <section id="regression">
+            <h2 class="section-title">Linear regression check</h2>
+            {% set failed = regression_checks | rejectattr('status', 'equalto', 'Pass') | list | length %}
+            <div class="diag-banner">
+                {% if failed == 0 %}
+                <span class="pill-pass">Pass</span> &nbsp;{{ target_variable }} passes all 4 linear regression checks.
+                {% else %}
+                <span class="pill-warn">Warn</span> &nbsp;{{ target_variable }} failed {{ failed }} of 4 linear regression checks, so a plain linear model may mislead you here.
+                {% endif %}
+            </div>
+            <div class="diag-grid">
+                {% for item in regression_checks %}
+                <div class="diag-card">
+                    <div class="diag-head">
+                        <span>{{ item.name }}</span>
+                        <span class="{{ 'pill-pass' if item.status == 'Pass' else 'pill-warn' }}">{{ item.status }}</span>
+                    </div>
+                    <div class="diag-metric">{{ item.metric }}</div>
+                    <div class="diag-ev"><strong>Evidence:</strong> {{ item.evidence }}</div>
+                    <div class="diag-exp">{{ item.explanation }}</div>
                 </div>
                 {% endfor %}
             </div>
