@@ -205,6 +205,10 @@ def run(
         run_analysis(df, config)
 
         logger.info("✅ Analysis complete! Report saved in: %s", config.output_dir)
+        rprint(
+            "\n[dim]Running in TUI mode. To run the web GUI locally: "
+            'pip install "dora-eda\\[gui]" && streamlit run app.py[/dim]'
+        )
 
     except typer.Exit:
         raise

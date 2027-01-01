@@ -20,6 +20,8 @@ dependencies = [
     "matplotlib>=3.10.6,<4.0.0",
     "seaborn>=0.13.2,<0.14.0",
     "kagglehub==0.3.13",
+    "tqdm>=4.67.1,<5.0.0",
+    "textual>=8.2.8",
 ]
 
 classifiers = [
@@ -34,27 +36,23 @@ Repository = "https://github.com/Asifdotexe/DORA"
 Issues = "https://github.com/Asifdotexe/DORA/issues"
 
 [project.optional-dependencies]
-cli = [
-    "tqdm>=4.67.1,<5.0.0",
-    "textual>=8.2.8",
-]
-ui = [
+tui = []
+gui = [
     "streamlit>=1.53.0,<2.0.0",
 ]
-all = [
-    "dora-eda[cli,ui]"
-]
+
 [project.scripts]
 dora = "dora.main:main"
 
 [dependency-groups]
-dev = [
+test = [
     "prek",
     "ruff>=0.9.0",
-    "ipykernel>=6.30.1",
     "pytest>=8.4.2",
     "pytest-benchmark>=5.1.0",
-    "snakeviz>=2.2.2",
+]
+dev = [
+    { include-group = "test" },
 ]
 
 [tool.ruff]

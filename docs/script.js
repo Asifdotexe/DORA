@@ -21,31 +21,49 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Copy code to clipboard
-function copyCode(elementId) {
-    const codeElement = document.getElementById(elementId);
-    let codeText = codeElement.innerText;
+// CommandCopy pills (KeyReveal-inspired, always-visible command text)
+const ICON_COPY = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_TICK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const ICON_FAIL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
-    // Remove the '$ ' prompt if present for copying
-    if (codeText.startsWith('$ ')) {
-        codeText = codeText.substring(2);
-    }
+document.querySelectorAll('.cmd-pill__btn[data-copy-target]').forEach(btn => {
+    btn.innerHTML = ICON_COPY;
+    let serial = 0;
+    let timerId = 0;
 
-    navigator.clipboard.writeText(codeText).then(() => {
-        // Visual feedback
-        const btn = codeElement.parentElement.querySelector('.copy-btn');
-        const originalText = btn.innerText;
-        btn.innerText = 'Copied!';
-        btn.style.background = '#1a535c';
+    btn.addEventListener('click', async () => {
+        const targetEl = document.getElementById(btn.dataset.copyTarget);
+        const feedback = btn.parentElement.querySelector('.cmd-pill__feedback');
+        if (!targetEl || !feedback) return;
 
-        setTimeout(() => {
-            btn.innerText = originalText;
-            btn.style.background = '';
-        }, 2000);
-    }).catch(err => {
-        console.error('Failed to copy: ', err);
+        const req = ++serial;
+        clearTimeout(timerId);
+        const text = targetEl.textContent.trim();
+
+        try {
+            await navigator.clipboard.writeText(text);
+            if (req !== serial) return;
+            btn.innerHTML = ICON_TICK;
+            btn.classList.add('is-copied');
+            feedback.textContent = 'Copied';
+            feedback.classList.add('is-visible');
+        } catch {
+            if (req !== serial) return;
+            btn.innerHTML = ICON_FAIL;
+            btn.classList.remove('is-copied');
+            feedback.textContent = 'Copy failed';
+            feedback.classList.add('is-visible');
+        }
+
+        timerId = setTimeout(() => {
+            if (req !== serial) return;
+            btn.innerHTML = ICON_COPY;
+            btn.classList.remove('is-copied');
+            feedback.classList.remove('is-visible');
+            feedback.textContent = '';
+        }, 1400);
     });
-}
+});
 
 // Simple fade-in animation on scroll
 const observerOptions = {
@@ -77,50 +95,6 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
-
-// Gallery switching
-const tabs = ['cli', 'web', 'report'];
-let currentTabIndex = 0;
-let autoRotateInterval;
-
-function switchGallery(tabId, event) {
-    // Update active state
-    // Buttons
-    document.querySelectorAll('.gallery-tab').forEach(tab => {
-        tab.classList.remove('active');
-        // Check data attribute
-        if (tab.dataset.tab === tabId) {
-            tab.classList.add('active');
-        }
-    });
-
-    // Content
-    document.querySelectorAll('.gallery-content').forEach(content => {
-        content.classList.remove('active');
-    });
-    document.getElementById('gallery-' + tabId).classList.add('active');
-
-    // Update current index for auto-rotation
-    currentTabIndex = tabs.indexOf(tabId);
-
-    // Reset timer on manual interaction (if event exists and is trusted)
-    if (event && event.isTrusted) {
-        resetAutoRotate();
-    }
-}
-
-function autoRotate() {
-    currentTabIndex = (currentTabIndex + 1) % tabs.length;
-    switchGallery(tabs[currentTabIndex]); // No event passed for auto-rotation
-}
-
-function resetAutoRotate() {
-    clearInterval(autoRotateInterval);
-    autoRotateInterval = setInterval(autoRotate, 5000);
-}
-
-// Start auto-rotation
-autoRotateInterval = setInterval(autoRotate, 5000);
 
 // Mobile Nav Toggle
 const navToggle = document.getElementById('navToggle');

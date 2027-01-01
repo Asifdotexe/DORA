@@ -35,7 +35,12 @@ If you have used tools like [ydata-profiling](https://github.com/ydataai/ydata-p
 Open your terminal and run the following command:
 
 ```bash
-pip install "dora-eda[all]"
+pip install dora-eda
+```
+
+To run the local web GUI as well:
+```bash
+pip install "dora-eda[gui]"
 ```
 
 2. Run DORA

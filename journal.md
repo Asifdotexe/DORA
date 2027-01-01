@@ -173,3 +173,11 @@
   - *Why:* Brought exported `eda_report.html` into full visual and feature parity with `app.py` and `docs/index.html` (`Space Grotesk` + `DM Sans` + `JetBrains Mono`, `#ffffff` borderless/shadowless cards over `#f4f6f8`, `--muted: #475569`, horizontal-only 7% opacity table dividers, Hero + 3 Secondary KPIs, sticky anchor nav, and plain-English Regression Check diagnostics).
 - **Regenerated `uv.lock` after moving `matplotlib`, `seaborn`, and `kagglehub` into core `dependencies`.**
   - *Why:* Streamlit Cloud runs `uv sync` against `uv.lock` without `--all-extras`; an out-of-sync `uv.lock` still marked `matplotlib` as an optional `[ui]` extra, causing `ModuleNotFoundError` on deploy.
+
+## Date: 2027-01-01
+- **Removed the static screenshot gallery (`hero-gallery`) from `docs/index.html`, `docs/style.css`, and `docs/script.js`.**
+  - *Why:* Static screenshots drift and go stale whenever the TUI, Streamlit UI, or HTML report changes; removing them eliminates maintenance overhead and keeps the landing page focused on the `uvx` quick-trial command and hosted web app.
+- **Replaced `.code-block` boxes with `CommandCopy` pills in `docs/index.html`, `docs/style.css`, and `docs/script.js`.**
+  - *Why:* Modeled on React Bits' `KeyReveal` (without key masking or hide/show toggles) so commands stay always visible with a `>_` prompt, `36×36` Copy → `#4ecdc4` Tick morphing icon button, and floating `"Copied"` feedback bubble, while fixing 3-column `.usecase-grid` alignment.
+- **Decoupled `pyproject.toml` around `tui` (default), `gui`, and `docs` workflows, with identical `test` and `dev` dependency groups.**
+  - *Why:* `pip install dora-eda` and `uvx --from dora-eda dora` now include `textual` and `tqdm` by default so the TUI works out of the box, while `streamlit` is isolated to `[gui]`. Added `requirements.txt` (`dora-eda[gui]` via `.[gui]`) for Streamlit Cloud, added a TUI-to-GUI callout at the end of `dora` runs in `src/dora/main.py`, and updated `docs/index.html`, `README.md`, and `tests/test_main.py`.
