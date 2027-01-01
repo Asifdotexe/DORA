@@ -50,31 +50,13 @@
                 </div>
 
                 <div class="hero-quick-cmd">
-                    <div class="code-block code-block--hero">
-                        <button class="copy-btn" onclick="copyCode('hero-uvx')">Copy</button>
-                        <code id="hero-uvx">$ uvx --from "dora-eda[all]" dora</code>
+                    <div class="cmd-pill cmd-pill--hero">
+                        <span class="cmd-pill__prompt" aria-hidden="true">&gt;_</span>
+                        <code class="cmd-pill__text" id="hero-uvx">uvx --from dora-eda dora</code>
+                        <button type="button" class="cmd-pill__btn" data-copy-target="hero-uvx" aria-label="Copy uvx command"></button>
+                        <span class="cmd-pill__feedback" role="status"></span>
                     </div>
                     <div class="hero-quick-note">Try it once with uvx. Nothing is installed to your system.</div>
-                </div>
-
-                <div class="hero-gallery">
-                    <div class="gallery-tabs">
-                        <button class="gallery-tab" data-tab="report" onclick="switchGallery('report', event)">HTML report</button>
-                        <button class="gallery-tab" data-tab="web" onclick="switchGallery('web', event)">Web interface</button>
-                        <button class="gallery-tab active" data-tab="cli" onclick="switchGallery('cli', event)">CLI tool</button>
-                    </div>
-
-                    <div class="gallery-content active" id="gallery-cli">
-                        <img src="assets/cli-demo.png" alt="DORA CLI Demo" class="gallery-image">
-                    </div>
-
-                    <div class="gallery-content" id="gallery-web">
-                        <img src="assets/web-ui-demo.png" alt="DORA Web Interface" class="gallery-image">
-                    </div>
-
-                    <div class="gallery-content" id="gallery-report">
-                        <img src="assets/report-demo-snippet.png" alt="DORA HTML Report" class="gallery-image">
-                    </div>
                 </div>
             </div>
         </section>
@@ -133,27 +115,31 @@
 
                     <div class="usecase-grid">
                         <div class="usecase-card">
-                            <span class="usecase-tag">Quick trial</span>
+                            <span class="usecase-tag">Quick trial (TUI)</span>
                             <h3>Run once with uvx</h3>
                             <p>Test DORA on a local file or Kaggle dataset right away without adding packages to your environment.</p>
-                            <div class="code-block code-block--card">
-                                <button class="copy-btn" onclick="copyCode('uvx-install')">Copy</button>
-                                <code id="uvx-install">$ uvx --from "dora-eda[all]" dora</code>
+                            <div class="cmd-pill">
+                                <span class="cmd-pill__prompt" aria-hidden="true">&gt;_</span>
+                                <code class="cmd-pill__text" id="uvx-install">uvx --from dora-eda dora</code>
+                                <button type="button" class="cmd-pill__btn" data-copy-target="uvx-install" aria-label="Copy uvx command"></button>
+                                <span class="cmd-pill__feedback" role="status"></span>
                             </div>
                         </div>
 
                         <div class="usecase-card">
-                            <span class="usecase-tag">Local &amp; CI</span>
+                            <span class="usecase-tag">Local TUI &amp; CI</span>
                             <h3>Install with pip</h3>
-                            <p>Keep DORA on your machine for the interactive terminal UI or automated YAML runs via <code>dora --config</code>.</p>
-                            <div class="code-block code-block--card">
-                                <button class="copy-btn" onclick="copyCode('pip-install')">Copy</button>
-                                <code id="pip-install">$ pip install "dora-eda[all]"</code>
+                            <p>Installs the TUI and CLI by default. Add <code>[gui]</code> only if you want to run the web app locally.</p>
+                            <div class="cmd-pill">
+                                <span class="cmd-pill__prompt" aria-hidden="true">&gt;_</span>
+                                <code class="cmd-pill__text" id="pip-install">pip install dora-eda</code>
+                                <button type="button" class="cmd-pill__btn" data-copy-target="pip-install" aria-label="Copy pip install command"></button>
+                                <span class="cmd-pill__feedback" role="status"></span>
                             </div>
                         </div>
 
                         <div class="usecase-card">
-                            <span class="usecase-tag">Browser only</span>
+                            <span class="usecase-tag">Browser GUI</span>
                             <h3>Use the web app</h3>
                             <p>Skip the terminal completely. Upload a dataset or test the bundled Insurance and Titanic samples online.</p>
                             <a href="https://dora-eda.streamlit.app/" target="_blank" rel="noopener noreferrer" class="btn btn-light">Launch web app</a>

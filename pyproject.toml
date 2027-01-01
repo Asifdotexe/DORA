@@ -1,6 +1,6 @@
 [project]
 name = "dora-eda"
-version = "4.0.2"
+version = "4.1.2"
 description = "Exploratory data analysis and presentation tool"
 authors = [
     {name = "Asif Sayyed",email = "asifdotexe@gmail.com"}
@@ -16,10 +16,10 @@ dependencies = [
     "openpyxl>=3.1.5,<4.0.0",
     "pyarrow>=21.0.0,<22.0.0",
     "pydantic>=2.12.5,<3.0.0",
-    "typer>=0.19.2,<0.20.0",
     "matplotlib>=3.10.6,<4.0.0",
     "seaborn>=0.13.2,<0.14.0",
     "kagglehub==0.3.13",
+    "textual>=8.2.8",
 ]
 
 classifiers = [
@@ -34,27 +34,23 @@ Repository = "https://github.com/Asifdotexe/DORA"
 Issues = "https://github.com/Asifdotexe/DORA/issues"
 
 [project.optional-dependencies]
-cli = [
-    "tqdm>=4.67.1,<5.0.0",
-    "textual>=8.2.8",
-]
-ui = [
+tui = []
+gui = [
     "streamlit>=1.53.0,<2.0.0",
 ]
-all = [
-    "dora-eda[cli,ui]"
-]
+
 [project.scripts]
 dora = "dora.main:main"
 
 [dependency-groups]
-dev = [
+test = [
     "prek",
     "ruff>=0.9.0",
-    "ipykernel>=6.30.1",
     "pytest>=8.4.2",
     "pytest-benchmark>=5.1.0",
-    "snakeviz>=2.2.2",
+]
+dev = [
+    { include-group = "test" },
 ]
 
 [tool.ruff]

@@ -173,3 +173,27 @@
   - *Why:* Brought exported `eda_report.html` into full visual and feature parity with `app.py` and `docs/index.html` (`Space Grotesk` + `DM Sans` + `JetBrains Mono`, `#ffffff` borderless/shadowless cards over `#f4f6f8`, `--muted: #475569`, horizontal-only 7% opacity table dividers, Hero + 3 Secondary KPIs, sticky anchor nav, and plain-English Regression Check diagnostics).
 - **Regenerated `uv.lock` after moving `matplotlib`, `seaborn`, and `kagglehub` into core `dependencies`.**
   - *Why:* Streamlit Cloud runs `uv sync` against `uv.lock` without `--all-extras`; an out-of-sync `uv.lock` still marked `matplotlib` as an optional `[ui]` extra, causing `ModuleNotFoundError` on deploy.
+
+## Date: 2027-01-01
+- **Removed the static screenshot gallery (`hero-gallery`) from `docs/index.html`, `docs/style.css`, and `docs/script.js`.**
+  - *Why:* Static screenshots drift and go stale whenever the TUI, Streamlit UI, or HTML report changes; removing them eliminates maintenance overhead and keeps the landing page focused on the `uvx` quick-trial command and hosted web app.
+- **Replaced `.code-block` boxes with `CommandCopy` pills in `docs/index.html`, `docs/style.css`, and `docs/script.js`.**
+  - *Why:* Modeled on React Bits' `KeyReveal` (without key masking or hide/show toggles) so commands stay always visible with a `>_` prompt, `36×36` Copy → `#4ecdc4` Tick morphing icon button, and floating `"Copied"` feedback bubble, while fixing 3-column `.usecase-grid` alignment.
+- **Decoupled `pyproject.toml` around `tui` (default), `gui`, and `docs` workflows, with identical `test` and `dev` dependency groups.**
+  - *Why:* `pip install dora-eda` and `uvx --from dora-eda dora` now include `textual` and `tqdm` by default so the TUI works out of the box, while `streamlit` is isolated to `[gui]`. Added `requirements.txt` (`dora-eda[gui]` via `.[gui]`) for Streamlit Cloud, added a TUI-to-GUI callout at the end of `dora` runs in `src/dora/main.py`, and updated `docs/index.html`, `README.md`, and `tests/test_main.py`.
+- **Removed `typer` and `tqdm` from `pyproject.toml`/`uv.lock` and revamped `DoraTUI` (`src/dora/tui.py`).**
+  - *Why:* Replaced `typer` in `src/dora/main.py` with stdlib `argparse` and `rich.prompt.Confirm` (eliminating `typer`, `click`, `shellingham`, and `tqdm` plus the `TyperDeprecationWarning`). Restyled `DoraTUI` in DORA's `#4ecdc4` / `#1a535c` / `#0f172a` palette, replaced the target `Input` with a `Select` dropdown auto-populated via `suggest_targets()`, switched `Checkbox`es to `Switch`es, added quick sample buttons, and added headless Textual `run_test()` coverage in `tests/test_tui.py`.
+- **Upgraded `DoraTUI` (`src/dora/tui.py`) to an OpenCode-inspired dark-slate frame with trap-free arrow navigation and a live keybind bar.**
+  - *Why:* `Up`/`Down` now always move between form rows unless `Select` is explicitly expanded (fixing the focus trap on `target_variable`), `Left`/`Right` navigate sample buttons, 2×2 `Switch` pairs, and cycle `Target` options directly when collapsed, and a dynamic `#keybind-bar` documents non-obvious shortcuts.
+- **Converted `DoraTUI` to full-terminal mode (`tui.run()`) with docked header/footer and fluid `80×24` OpenCode layout.**
+  - *Why:* `inline=True` clipped `Run Analysis` on standard terminals; docking `#topbar` (`DORA.` + live status) and `#footer` (`Run Analysis` + `#keybind-bar`) guarantees `Run Analysis` is always visible and clickable at `80×24` while keeping fluid `1fr` spacing and clear `DATASET` → `CONFIGURATION` → `SECTIONS` hierarchy.
+- **Updated `DoraTUI` topbar to show full name (`DORA. Data-Oriented Report Automator`) and added GitHub star callout on exit/completion in `src/dora/main.py`.**
+  - *Why:* Makes the tool's full name immediately clear in the TUI header and surfaces `https://github.com/Asifdotexe/DORA` when users close or finish a run.
+- **Fixed blank `#topbar` in `src/dora/tui.py` (`height: 3` → `height: auto; min-height: 3`).**
+  - *Why:* `padding: 1 3` (2 vertical rows) + `border-bottom` (1 row) consumed all 3 rows of `height: 3`, leaving 0 rows for the `DORA.` brand text.
+- **Rewrote `README.md` for minimal, clutter-free scannability.**
+  - *Why:* Centered the logo, title, and PyPI/Python/CI/MIT/Streamlit/Docs badges; removed stale `demo-snippet.png` and `cli-demo.png` screenshots; and organized Quickstart around the 3 workflows (`uvx` trial, `pip install dora-eda` TUI/CLI, and `dora-eda[gui]` / hosted Streamlit).
+- **Bumped `dora-eda` version from `4.0.2` to `4.1.2` in `pyproject.toml` and `uv.lock`.**
+  - *Why:* Reflects the new TUI/GUI/Docs redesigns, `target_suggester`, `regression_checks`, performance optimizations, and decoupled dependency structure.
+- **Ran `/humanizer` on `README.md`.**
+  - *Why:* Removed inline-header bold bullets (`**Label**: ...`), bolded Quickstart lead-ins, and jargon like `target-centric` in favor of plain, direct phrasing.
