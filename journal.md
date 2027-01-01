@@ -191,3 +191,9 @@
   - *Why:* Makes the tool's full name immediately clear in the TUI header and surfaces `https://github.com/Asifdotexe/DORA` when users close or finish a run.
 - **Fixed blank `#topbar` in `src/dora/tui.py` (`height: 3` → `height: auto; min-height: 3`).**
   - *Why:* `padding: 1 3` (2 vertical rows) + `border-bottom` (1 row) consumed all 3 rows of `height: 3`, leaving 0 rows for the `DORA.` brand text.
+- **Rewrote `README.md` for minimal, clutter-free scannability.**
+  - *Why:* Centered the logo, title, and PyPI/Python/CI/MIT/Streamlit/Docs badges; removed stale `demo-snippet.png` and `cli-demo.png` screenshots; and organized Quickstart around the 3 workflows (`uvx` trial, `pip install dora-eda` TUI/CLI, and `dora-eda[gui]` / hosted Streamlit).
+- **Bumped `dora-eda` version from `4.0.2` to `4.1.2` in `pyproject.toml` and `uv.lock`.**
+  - *Why:* Reflects the new TUI/GUI/Docs redesigns, `target_suggester`, `regression_checks`, performance optimizations, and decoupled dependency structure.
+- **Ran `/humanizer` on `README.md`.**
+  - *Why:* Removed inline-header bold bullets (`**Label**: ...`), bolded Quickstart lead-ins, and jargon like `target-centric` in favor of plain, direct phrasing.
