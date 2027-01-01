@@ -1,3 +1,9 @@
+// Dynamic copyright year
+const copyYearEl = document.getElementById('copy-year');
+if (copyYearEl) {
+    copyYearEl.textContent = String(new Date().getFullYear());
+}
+
 // Smooth scrolling for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
@@ -30,7 +36,7 @@ function copyCode(elementId) {
         const btn = codeElement.parentElement.querySelector('.copy-btn');
         const originalText = btn.innerText;
         btn.innerText = 'Copied!';
-        btn.style.background = '#2b9388';
+        btn.style.background = '#1a535c';
 
         setTimeout(() => {
             btn.innerText = originalText;

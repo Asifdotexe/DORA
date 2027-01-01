@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
         integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
@@ -17,81 +17,86 @@
 </head>
 
 <body>
-    <div class="container">
-        <nav>
-            <a href="#" class="logo">
-                <img src="assets/logo.png" alt="DORA Logo" style="height: 50px;">
-            </a>
-            <div class="nav-toggle" id="navToggle">
-                <i class="fas fa-bars"></i>
-            </div>
-            <div class="nav-links" id="navLinks">
-                <a href="#features">Features</a>
-                <a href="#how-it-works">How it Works</a>
-                <a href="#install">Install</a>
-                <a href="https://github.com/Asifdotexe/DORA" target="_blank" rel="noopener noreferrer"><i
-                        class="fab fa-github"></i> GitHub</a>
-                <a href="https://pypi.org/project/dora-eda/" target="_blank" rel="noopener noreferrer"><i
-                        class="fas fa-box"></i> PyPI</a>
-            </div>
-            <a href="#install" class="btn btn-primary">Get Started</a>
-        </nav>
+    <header class="site-header">
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">
+                    <img src="assets/logo.png" alt="DORA Logo">
+                </a>
+                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="nav-links" id="navLinks">
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How it works</a>
+                    <a href="#install">Install</a>
+                    <a href="https://github.com/Asifdotexe/DORA" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://pypi.org/project/dora-eda/" target="_blank" rel="noopener noreferrer">PyPI</a>
+                </div>
+                <a href="#install" class="btn btn-primary">Get started</a>
+            </nav>
+        </div>
+    </header>
 
+    <main>
         <section class="hero">
-            <h1>Automate Data Analysis<br>in Seconds</h1>
-            <p>From raw data to beautiful, actionable HTML reports instantly. The most powerful open-source EDA tool for
-                data scientists.</p>
+            <div class="container">
+                <h1>Exploratory data analysis,<br>done in seconds.</h1>
+                <p>Drop a CSV, Excel, JSON, or Parquet file, or paste a Kaggle link. DORA profiles every column, plots distributions and target relationships, checks linear regression assumptions, and exports a shareable HTML report.</p>
 
-            <div class="cta-buttons">
-                <a href="https://dora-eda.streamlit.app/" target="_blank" class="btn btn-primary">Launch Web App</a>
-                <a href="#install" class="btn btn-secondary">Install via pip</a>
-            </div>
-
-            <div class="hero-gallery">
-                <div class="gallery-tabs">
-                    <button class="gallery-tab" data-tab="report" onclick="switchGallery('report', event)">HTML
-                        Report</button>
-                    <button class="gallery-tab" data-tab="web" onclick="switchGallery('web', event)">Web
-                        Interface</button>
-                    <button class="gallery-tab active" data-tab="cli" onclick="switchGallery('cli', event)">CLI
-                        Tool</button>
+                <div class="cta-buttons">
+                    <a href="https://dora-eda.streamlit.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Launch web app</a>
+                    <a href="#install" class="btn btn-secondary">Install via pip</a>
                 </div>
 
-                <div class="gallery-content active" id="gallery-cli">
-                    <img src="assets/cli-demo.png" alt="DORA CLI Demo" class="gallery-image">
+                <div class="hero-quick-cmd">
+                    <div class="code-block code-block--hero">
+                        <button class="copy-btn" onclick="copyCode('hero-uvx')">Copy</button>
+                        <code id="hero-uvx">$ uvx --from "dora-eda[all]" dora</code>
+                    </div>
+                    <div class="hero-quick-note">Try it once with uvx. Nothing is installed to your system.</div>
                 </div>
 
-                <div class="gallery-content" id="gallery-web">
-                    <img src="assets/web-ui-demo.png" alt="DORA Web Interface" class="gallery-image">
-                </div>
+                <div class="hero-gallery">
+                    <div class="gallery-tabs">
+                        <button class="gallery-tab" data-tab="report" onclick="switchGallery('report', event)">HTML report</button>
+                        <button class="gallery-tab" data-tab="web" onclick="switchGallery('web', event)">Web interface</button>
+                        <button class="gallery-tab active" data-tab="cli" onclick="switchGallery('cli', event)">CLI tool</button>
+                    </div>
 
-                <div class="gallery-content" id="gallery-report">
-                    <img src="assets/report-demo-snippet.png" alt="DORA HTML Report" class="gallery-image">
+                    <div class="gallery-content active" id="gallery-cli">
+                        <img src="assets/cli-demo.png" alt="DORA CLI Demo" class="gallery-image">
+                    </div>
+
+                    <div class="gallery-content" id="gallery-web">
+                        <img src="assets/web-ui-demo.png" alt="DORA Web Interface" class="gallery-image">
+                    </div>
+
+                    <div class="gallery-content" id="gallery-report">
+                        <img src="assets/report-demo-snippet.png" alt="DORA HTML Report" class="gallery-image">
+                    </div>
                 </div>
             </div>
         </section>
 
         <section id="features" class="features">
             <div class="container">
-                <h2>Why DORA?</h2>
+                <h2>What DORA builds for you</h2>
                 <div class="feature-grid">
                     <div class="feature-card">
-                        <i class="fas fa-rocket icon"></i>
-                        <h3>Instant Reports</h3>
-                        <p>Generate comprehensive EDA reports with a single command. No more writing boilerplate code
-                            for basic analysis.</p>
+                        <span class="card-kicker">01 · Profile</span>
+                        <h3>Column stats and sparklines</h3>
+                        <p>Summary statistics, duplicate counts, memory usage, missingness tables, and inline SVG distribution sparklines for every column.</p>
                     </div>
                     <div class="feature-card">
-                        <i class="fas fa-chart-pie icon"></i>
-                        <h3>Interactive Visuals</h3>
-                        <p>Get rich, interactive charts powered by modern web technologies. Dive deep into your data
-                            with zoom, pan, and hover details.</p>
+                        <span class="card-kicker">02 · Charts</span>
+                        <h3>Univariate, bivariate, and correlations</h3>
+                        <p>Histograms, box plots, bar charts, target-vs-feature plots for numeric or categorical targets, and correlation heatmaps.</p>
                     </div>
                     <div class="feature-card">
-                        <i class="fab fa-kaggle icon"></i>
-                        <h3>Kaggle Integration</h3>
-                        <p>Directly download and analyze datasets from Kaggle. DORA handles authentication and file
-                            selection for you.</p>
+                        <span class="card-kicker">03 · Diagnostics</span>
+                        <h3>Kaggle datasets and regression checks</h3>
+                        <p>Pull datasets straight from Kaggle URLs, auto-rank likely target columns, and test linear regression assumptions in plain English.</p>
                     </div>
                 </div>
             </div>
@@ -99,61 +104,78 @@
 
         <section id="how-it-works" class="how-it-works">
             <div class="container">
-                <h2>How It Works</h2>
+                <h2>How it works</h2>
                 <div class="steps">
                     <div class="step">
                         <div class="step-number">1</div>
-                        <h3>Input Data</h3>
-                        <p>Provide a CSV, key in a Kaggle URL, or upload your file.</p>
+                        <h3>Add your data</h3>
+                        <p>Point DORA at a local CSV, Excel, JSON, or Parquet file, or paste a Kaggle dataset ID.</p>
                     </div>
                     <div class="step">
                         <div class="step-number">2</div>
-                        <h3>Process</h3>
-                        <p>DORA analyzes distributions, correlations, and missing values automatically.</p>
+                        <h3>Pick a target</h3>
+                        <p>Confirm the suggested target column and choose which analysis sections to run.</p>
                     </div>
                     <div class="step">
                         <div class="step-number">3</div>
-                        <h3>Report</h3>
-                        <p>Receive a shareable HTML report with all insights ready to present.</p>
+                        <h3>Read or export</h3>
+                        <p>Explore the charts in your browser or download a standalone HTML report archive.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="install" class="get-started">
+        <section id="install" class="install-wrap">
             <div class="container">
-                <h2>Ready to Dive In?</h2>
-                <p style="color: rgba(255,255,255,0.9); margin-bottom: 2rem;">Get up and running in less than a minute.
-                </p>
+                <div class="get-started">
+                    <h2>Pick the workflow that fits you</h2>
+                    <p class="install-lead">Try DORA once with no commitment, install it for local automation, or open it in your browser.</p>
 
-                <h3>Option 1: CLI Tool</h3>
-                <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode('pip-install')">Copy</button>
-                    <code id="pip-install">$ pip install dora-eda</code>
+                    <div class="usecase-grid">
+                        <div class="usecase-card">
+                            <span class="usecase-tag">Quick trial</span>
+                            <h3>Run once with uvx</h3>
+                            <p>Test DORA on a local file or Kaggle dataset right away without adding packages to your environment.</p>
+                            <div class="code-block code-block--card">
+                                <button class="copy-btn" onclick="copyCode('uvx-install')">Copy</button>
+                                <code id="uvx-install">$ uvx --from "dora-eda[all]" dora</code>
+                            </div>
+                        </div>
+
+                        <div class="usecase-card">
+                            <span class="usecase-tag">Local &amp; CI</span>
+                            <h3>Install with pip</h3>
+                            <p>Keep DORA on your machine for the interactive terminal UI or automated YAML runs via <code>dora --config</code>.</p>
+                            <div class="code-block code-block--card">
+                                <button class="copy-btn" onclick="copyCode('pip-install')">Copy</button>
+                                <code id="pip-install">$ pip install "dora-eda[all]"</code>
+                            </div>
+                        </div>
+
+                        <div class="usecase-card">
+                            <span class="usecase-tag">Browser only</span>
+                            <h3>Use the web app</h3>
+                            <p>Skip the terminal completely. Upload a dataset or test the bundled Insurance and Titanic samples online.</p>
+                            <a href="https://dora-eda.streamlit.app/" target="_blank" rel="noopener noreferrer" class="btn btn-light">Launch web app</a>
+                        </div>
+                    </div>
                 </div>
-
-                <h3 style="margin-top: 2rem;">Option 2: Web Interface (No Install)</h3>
-                <p style="margin-bottom: 1rem; color: white;">Use DORA directly in your browser without installing
-                    anything.</p>
-                <a href="https://dora-eda.streamlit.app/" target="_blank" class="btn btn-primary"
-                    style="background: white; color: var(--secondary-color);">Launch App</a>
             </div>
         </section>
+    </main>
 
-        <footer>
-            <div class="container">
-                <div class="footer-links">
-                    <a href="#">Home</a>
-                    <a href="https://github.com/Asifdotexe/DORA">GitHub</a>
-                    <a href="https://pypi.org/project/dora-eda/">PyPI</a>
-                </div>
-                <p>&copy; 2026 DORA Project. Licensed under MIT.</p>
-                <p style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.6;">Designed & Built by <a
-                        href="https://github.com/Asifdotexe" target="_blank"
-                        style="color: inherit; text-decoration: none;">Asif Sayyed</a></p>
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Home</a>
+                <a href="https://github.com/Asifdotexe/DORA" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://pypi.org/project/dora-eda/" target="_blank" rel="noopener noreferrer">PyPI</a>
             </div>
-        </footer>
-    </div>
+            <p>&copy; <span id="copy-year">2026</span> DORA Project. Licensed under MIT.</p>
+            <p class="footer-credit">Built by <a href="https://github.com/Asifdotexe" target="_blank" rel="noopener noreferrer">Asif Sayyed</a></p>
+        </div>
+    </footer>
+
     <script src="script.js"></script>
 </body>
 

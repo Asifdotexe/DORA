@@ -322,33 +322,29 @@ version = "4.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },
+    { name = "kagglehub" },
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "openpyxl" },
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pydantic" },
     { name = "pyyaml" },
+    { name = "seaborn" },
     { name = "typer" },
 ]
 
 [package.optional-dependencies]
 all = [
-    { name = "kagglehub" },
-    { name = "matplotlib" },
-    { name = "seaborn" },
     { name = "streamlit" },
     { name = "textual" },
     { name = "tqdm" },
 ]
 cli = [
-    { name = "kagglehub" },
     { name = "textual" },
     { name = "tqdm" },
 ]
 ui = [
-    { name = "kagglehub" },
-    { name = "matplotlib" },
-    { name = "seaborn" },
     { name = "streamlit" },
 ]
 
@@ -366,16 +362,15 @@ dev = [
 requires-dist = [
     { name = "dora-eda", extras = ["cli", "ui"], marker = "extra == 'all'" },
     { name = "jinja2", specifier = ">=3.1.6,<4.0.0" },
-    { name = "kagglehub", marker = "extra == 'cli'", specifier = "==0.3.13" },
-    { name = "kagglehub", marker = "extra == 'ui'", specifier = "==0.3.13" },
-    { name = "matplotlib", marker = "extra == 'ui'", specifier = ">=3.10.6,<4.0.0" },
+    { name = "kagglehub", specifier = "==0.3.13" },
+    { name = "matplotlib", specifier = ">=3.10.6,<4.0.0" },
     { name = "numpy", specifier = ">=2.3.3,<3.0.0" },
     { name = "openpyxl", specifier = ">=3.1.5,<4.0.0" },
     { name = "pandas", specifier = ">=2.3.3,<3.0.0" },
     { name = "pyarrow", specifier = ">=21.0.0,<22.0.0" },
     { name = "pydantic", specifier = ">=2.12.5,<3.0.0" },
     { name = "pyyaml", specifier = ">=6.0.3,<7.0.0" },
-    { name = "seaborn", marker = "extra == 'ui'", specifier = ">=0.13.2,<0.14.0" },
+    { name = "seaborn", specifier = ">=0.13.2,<0.14.0" },
     { name = "streamlit", marker = "extra == 'ui'", specifier = ">=1.53.0,<2.0.0" },
     { name = "textual", marker = "extra == 'cli'", specifier = ">=8.2.8" },
     { name = "tqdm", marker = "extra == 'cli'", specifier = ">=4.67.1,<5.0.0" },
