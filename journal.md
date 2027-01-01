@@ -197,3 +197,5 @@
   - *Why:* Reflects the new TUI/GUI/Docs redesigns, `target_suggester`, `regression_checks`, performance optimizations, and decoupled dependency structure.
 - **Ran `/humanizer` on `README.md`.**
   - *Why:* Removed inline-header bold bullets (`**Label**: ...`), bolded Quickstart lead-ins, and jargon like `target-centric` in favor of plain, direct phrasing.
+- **Fixed duplicate `load_columns` race on sample button click in `src/dora/tui.py`.**
+  - *Why:* Assigning `Input.value` inside `on_button_pressed` emitted `Input.Changed` asynchronously, scheduling a second `load_columns()` 0.4s later that reset `Select.value` back to the suggested target mid-interaction on CI. Wrapping `inp.value = sample_path` in `with inp.prevent(Input.Changed):` eliminates the duplicate worker.

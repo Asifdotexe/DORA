@@ -389,7 +389,9 @@ class DoraTUI(App):
             self._latest_path = sample_path
             if self._column_load_timer is not None:
                 self._column_load_timer.stop()
-            self.query_one("#input_file", Input).value = sample_path
+            inp = self.query_one("#input_file", Input)
+            with inp.prevent(Input.Changed):
+                inp.value = sample_path
             self.load_columns(sample_path)
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
