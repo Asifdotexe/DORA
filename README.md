@@ -1,7 +1,7 @@
 <div align="center">
   <img src="data/assets/dora-updated-concept.png" alt="DORA Logo" width="160" />
   <h1>DORA</h1>
-  <p>Data-Oriented Report Automator. Point it at a CSV, Excel, JSON, Parquet, or Kaggle dataset and get an EDA report in seconds.</p>
+  <p>Data Overview and Report Automator. Point it at a CSV, Excel, JSON, Parquet, or Kaggle dataset and get an EDA report in seconds.</p>
 
   <p>
     <a href="https://pypi.org/project/dora-eda/"><img src="https://img.shields.io/pypi/v/dora-eda?color=1a535c" alt="PyPI version" /></a>
